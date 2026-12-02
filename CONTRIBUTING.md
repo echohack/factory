@@ -48,7 +48,7 @@ vp build
 vp preview
 ```
 
-In the sidebar, **Share** saves the open example as one HTML file that opens from disk with no server. The button is on the dev server only. The object library draws the whole library, so it has no button.
+**Share**, at the top right of an example, saves it as one HTML file that opens from disk with no server. The button is on the dev server only. The object library draws the whole library, so it has no button.
 
 `vp build` writes `dist/array-pipeline/`, `dist/obs-pipeline/`, `dist/catalog/` and `dist/patterns/`, each with only the sprites its `assets.json` lists. `vp preview` serves them on `http://127.0.0.1:4173/`. Built pages contain game art, so `dist/` is ignored and never committed.
 
