@@ -151,6 +151,10 @@ The home page is a sidebar of every figure. Open
 `https://factory.localhost:1355/#<figure>` in the user’s external browser to show
 one in it; `/<figure>/` shows the figure alone, the object browser is `#catalog`,
 and the pattern gallery is `#patterns`.
+The sidebar button Share as one file saves the open figure as one HTML file that
+opens from disk with no server and no network. Use it when the user wants to send a
+figure to someone. The file holds game art: the user sends it to a person, and
+nobody hosts it or commits it.
 Without Portless, `vp dev` serves the same pages on localhost. `vp build` writes a
 static site to `dist/` with only the sprites each page lists, and `vp preview`
 serves it on port 4173. `vp run assets` regenerates the library from the user's
@@ -245,5 +249,6 @@ Factorio artwork belongs to Wube Software. Git ignores the imported PNGs in
 `assets/`; only `manifest.json`, `catalog.json` and `materials/` are tracked. Never
 commit game art or built output. New asset selections belong in
 `catalog/objects.mjs`; regenerate their hashes and manifest with `vp run assets`.
-A factory should copy only the sprites it uses. This skill does not publish
-anything, install unrelated software, or change game files.
+A factory should copy only the sprites it uses. A shared figure file holds the
+sprites of its figure, so keep it out of Git and off public hosts. This skill does
+not publish anything, install unrelated software, or change game files.

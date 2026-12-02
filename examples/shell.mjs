@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
-const frame = $('frame'), search = $('search'), status = $('status');
-let figures = [], current = null;
+const frame = $('frame'), search = $('search'), status = $('status'), share = $('share'), notice = $('notice');
+let figures = [], current = null, noticeTimer = null;
 
 $('shortcut').textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
 
@@ -47,6 +47,7 @@ function select(name) {
   document.title = `${figure.title} · Factory`;
   frame.title = figure.title;
   $('open').href = `./${figure.name}/`;
+  share.hidden = !import.meta.env.DEV || figure.share === false;
   if (location.hash !== `#${figure.name}`) history.replaceState(null, '', `#${figure.name}`);
   mark();
 }
@@ -69,6 +70,29 @@ async function load() {
 
 function failed(error) { status.textContent = error.message; status.hidden = false; }
 
+function say(text, seconds) {
+  clearTimeout(noticeTimer);
+  notice.textContent = text; notice.hidden = false;
+  if (seconds) noticeTimer = setTimeout(() => { notice.hidden = true; }, seconds * 1000);
+}
+
+async function shareCurrent() {
+  const figure = figures.find(entry => entry.name === current);
+  if (!figure || share.disabled) return;
+  share.disabled = true;
+  say(`Packing ${figure.title} into one file.`);
+  try {
+    const response = await fetch(`./${figure.name}/share.html`, { cache: 'no-store' });
+    if (!response.ok) throw new Error((await response.text()) || 'The figure did not pack.');
+    const name = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? `${figure.name}.html`;
+    const file = await response.blob(), link = document.createElement('a');
+    link.href = URL.createObjectURL(file); link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    say(`Saved ${name}, ${(file.size / 1048576).toFixed(1)} MB. It opens without a server. It holds Factorio art, so send it to a person and do not host it.`, 12);
+  } catch (error) { say(error.message); }
+  share.disabled = false;
+}
+
 function shortcut(event) {
   if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
   event.preventDefault(); search.focus(); search.select();
@@ -81,6 +105,7 @@ frame.addEventListener('load', () => {
   if (name) select(name);
   try { frame.contentDocument.addEventListener('keydown', shortcut); } catch {}
 });
+share.addEventListener('click', shareCurrent);
 search.addEventListener('input', render);
 search.addEventListener('keydown', event => {
   if (event.key === 'Escape') { search.value = ''; render(); search.blur(); }
