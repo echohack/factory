@@ -147,7 +147,7 @@ It's best if you have your planning documents, source code, or other artifacts a
 
 You can browse any of your created architecture diagrams at `https://factory.localhost:1355`. Just run `vp run dev` to start the local server. `vp build` writes a static copy to `dist/`, and `vp preview` serves it.
 
-To send a diagram to someone, select **Share as one file** in the sidebar. The local server packs the diagram, its script, its styles and only the sprites it draws into one HTML file, and your browser saves it. The file opens from disk with no server and no network. It holds Factorio art, so send it to a person. Do not host it and do not commit it.
+To send a diagram to someone, select **Share** in the sidebar. The local server packs the diagram, its script, its styles and only the sprites it draws into one HTML file, and your browser saves it. The file opens from disk with no server and no network. It holds Factorio art, so send it to a person. Do not host it and do not commit it.
 
 The same sidebar holds the object library and the factory patterns: 36 arrangements from real Factorio builds, such as worker rows, splitter fan-outs, main buses and backpressure, each with its software meaning and a running example. The skill builds every diagram from them.
 

@@ -48,7 +48,7 @@ vp build
 vp preview
 ```
 
-In the sidebar, **Share as one file** saves the open example as one HTML file that opens from disk with no server. The button is on the dev server only. The object library draws the whole library, so it has no button.
+In the sidebar, **Share** saves the open example as one HTML file that opens from disk with no server. The button is on the dev server only. The object library draws the whole library, so it has no button.
 
 `vp build` writes `dist/array-pipeline/`, `dist/obs-pipeline/`, `dist/catalog/` and `dist/patterns/`, each with only the sprites its `assets.json` lists. `vp preview` serves them on `http://127.0.0.1:4173/`. Built pages contain game art, so `dist/` is ignored and never committed.
 
@@ -79,7 +79,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs vp run verify-patterns
 These come from [`SKILL.md`](SKILL.md) and [`references/`](references). A pull request that breaks one will be asked to change.
 
 - **No comments in code.** Not in JavaScript, CSS or HTML. Put the explanation in names and structure, and longer guidance in `references/`.
-- **No game art in Git.** Imported PNGs in `assets/` and everything in `dist/` and `.local/` stay out of commits. A file saved with Share as one file holds game art too: keep it out of the repository and off public hosts. Check `git status` before you commit. Import art only from your own copy of the game.
+- **No game art in Git.** Imported PNGs in `assets/` and everything in `dist/` and `.local/` stay out of commits. A file saved with Share holds game art too: keep it out of the repository and off public hosts. Check `git status` before you commit. Import art only from your own copy of the game.
 - **The model is the truth.** Keep each figure's model pure and runnable on its own. Readouts, counters and machine activity come from it. Animation may interpolate between events, but it never invents work or loses a value.
 - **Build from factory patterns.** Arrange scenes from the patterns in [`patterns/`](patterns), and keep every layout passing `checkLayout`, which enforces the ground rules: an inserter between each building and its belt, no belt under or into a building, the game's reach, paired undergrounds, joined pipes. An arrangement that recurs becomes a pattern, with a standard example that passes `checkLayout` and `checkMotion`. See [`references/patterns.md`](references/patterns.md).
 - **Inserters do every handoff.** Show the pickup, a closed hand carrying the item, the release and an empty return, and keep stock plus items in flight constant. See [`references/inserters.md`](references/inserters.md).

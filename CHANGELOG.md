@@ -6,7 +6,7 @@ All notable changes to Factory are recorded here. The format follows [Keep a Cha
 
 ### Added
 
-- Share as one file. The sidebar of `vp run dev` has a button that saves the open figure as one HTML file: the page, its script, its styles and only the sprites it draws. The file opens from disk with no server and no network. It holds Factorio art, so send it to a person and do not host it. The object library draws the whole library and has no button.
+- Share. The sidebar of `vp run dev` has a Share button that saves the open figure as one HTML file: the page, its script, its styles and only the sprites it draws. The file opens from disk with no server and no network. It holds Factorio art, so send it to a person and do not host it. The object library draws the whole library and has no button.
 - `loadSprites` takes the manifest and the images from the page when the page holds them in an element with the ID `factory-art`. `shareFigure` in `scripts/share.mjs` packs a page that way.
 
 ### Changed
