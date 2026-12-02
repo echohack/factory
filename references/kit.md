@@ -12,7 +12,11 @@ running. The caller owns visibility and requestAnimationFrame. Event duration is
 presentation time.
 
 `kit/sprites.mjs` exports `loadSprites(baseURL, {ids})` and `SpriteAtlas`.
-Pass an ID list to decode only the sprites used by a scene. `spriteFiles` and
+Pass an ID list to decode only the sprites used by a scene. When the page holds an
+element with the ID `factory-art`, exported as `PACKED_ART`, `loadSprites` reads
+`{ manifest, files }` from its JSON, with one data URL for each file, and fetches
+nothing. `shareFigure` in `scripts/share.mjs` writes that element when it packs a
+figure into one HTML file. `spriteFiles` and
 `spriteLayers` enumerate all variants and multi-file pages. Load from the
 importer’s manifest URL directory. `draw(ctx, id, x, y, options)` anchors an object
 at its ground center. `tileSize` determines pixels per tile; `frame` is a frame

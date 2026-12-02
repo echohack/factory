@@ -79,9 +79,14 @@ export class SpriteAtlas {
     ctx.restore();
   }
 }
+export const PACKED_ART = 'factory-art';
+function packedArt() {
+  const node = globalThis.document?.getElementById(PACKED_ART);
+  return node ? JSON.parse(node.textContent) : null;
+}
 export async function loadSprites(baseURL, { ids, manifest: suppliedManifest, images = new Map() } = {}) {
-  const base = new URL(baseURL, location.href);
-  let manifest = suppliedManifest;
+  const base = new URL(baseURL, location.href), packed = packedArt();
+  let manifest = suppliedManifest ?? packed?.manifest;
   if (!manifest) {
     const response = await fetch(new URL('manifest.json', base));
     if (!response.ok) throw new Error('Assets are missing. Run vp run assets.');
@@ -90,7 +95,7 @@ export async function loadSprites(baseURL, { ids, manifest: suppliedManifest, im
   const selected = ids ? ids.map(id => { if (!manifest.sprites[id]) throw new Error(`Unknown sprite: ${id}`); return manifest.sprites[id]; }) : Object.values(manifest.sprites);
   const files = new Set(selected.flatMap(spriteFiles));
   await Promise.all([...files].filter(file => !images.has(file)).map(async file => {
-    const image = new Image(); image.src = new URL(file, base).href;
+    const image = new Image(); image.src = packed?.files[file] ?? new URL(file, base).href;
     await image.decode(); images.set(file, image);
   }));
   return new SpriteAtlas(manifest, images);
