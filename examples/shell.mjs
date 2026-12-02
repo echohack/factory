@@ -46,7 +46,6 @@ function select(name) {
   current = figure.name;
   document.title = `${figure.title} · Factory`;
   frame.title = figure.title;
-  $('open').href = `./${figure.name}/`;
   share.hidden = !import.meta.env.DEV || figure.share === false;
   if (location.hash !== `#${figure.name}`) history.replaceState(null, '', `#${figure.name}`);
   mark();

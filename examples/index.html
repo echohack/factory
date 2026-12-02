@@ -21,21 +21,15 @@
         <ul id="library" class="menu" aria-label="Library"></ul>
         <p id="no-match" class="menu-note" hidden>No diagrams match.</p>
       </div>
-      <div class="panel-footer">
-        <button id="share" class="menu-link" type="button" title="Share as one file" hidden>
-          <svg class="menu-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span class="menu-label">Share as one file</span>
-        </button>
-        <a id="open" class="menu-link" href="./" target="_blank" rel="noopener" title="Open full page">
-          <svg class="menu-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-          <span class="menu-label">Open full page</span>
-        </a>
-      </div>
     </nav>
   </aside>
   <main id="workspace" class="workspace-pane" tabindex="-1">
     <iframe id="frame" title="Diagram"></iframe>
     <p id="status" class="workspace-status" role="status" hidden></p>
+    <button id="share" class="workspace-share" type="button" title="Share" hidden>
+      <svg class="menu-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+      <span class="share-label">Share</span>
+    </button>
     <p id="notice" class="workspace-notice" role="status" hidden></p>
   </main>
 </div>
