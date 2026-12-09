@@ -1,0 +1,84 @@
+:root {
+  color-scheme: dark;
+  --paper: #080f1c;
+  --surface: #0e1b2e;
+  --ink: #c9d6e6;
+  --muted: #91a5bd;
+  --line: #263b54;
+  --accent: #8fb5de;
+  --gutter: 12px;
+  --inset: 24px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1680px; margin: 0 auto; padding: 30px 40px 24px; outline: none; }
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; border: 1px solid #36516f; border-radius: 4px; padding: 10px 16px; background: #15283f; color: var(--ink); font-size: 13px; font-weight: 550; transition: background .15s; }
+button:hover { background: #203a57; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.bench-meta, thead th { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; letter-spacing: 1.1px; }
+.workbench-frame { padding: var(--gutter); border: 1px solid #263c56; border-radius: 9px; background-color: #0c192a; background-image: conic-gradient(#192e47 25%, transparent 25% 50%, #192e47 50% 75%, transparent 75%); background-size: 4px 4px; }
+.workbench { border: 1px solid #304a66; border-radius: 5px; overflow: hidden; background: var(--surface); }
+.bench-header { display: flex; align-items: baseline; gap: 14px; padding: 15px var(--inset); border-bottom: 1px solid var(--line); }
+.bench-header h2 { font-size: 13px; font-weight: 600; margin: 0; white-space: nowrap; }
+.bench-summary { margin: 0; font-size: 12px; color: var(--muted); }
+.bench-body { display: grid; grid-template-columns: 140px minmax(0, 1fr); }
+.process { border-right: 1px solid var(--line); background: #0d1a2c; padding: 14px 0; }
+.process-steps { list-style: none; margin: 0; padding: 0; }
+.process-step { position: relative; padding: 9px 16px 9px var(--inset); }
+.process-step.active { background: #16304d; }
+.process-step::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; }
+.process-step.active::before { background: #f0b978; }
+.process-head { display: flex; gap: 9px; align-items: baseline; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 12.5px; font-weight: 550; text-align: left; }
+button.process-head:hover { background: none; color: var(--ink); }
+.process-number { font: 600 10px ui-monospace, SFMono-Regular, monospace; color: #6f89a8; min-width: 12px; }
+.process-step.done .process-head, .process-step.done .process-number { color: #8fa8c4; }
+.process-step.active .process-head, .process-step.active .process-number { color: #f0b978; }
+.factory-floor, .blueprint { position: relative; isolation: isolate; background-color: #0c1e35; }
+.factory-floor::before, .factory-floor::after, .blueprint::before, .blueprint::after { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; background-repeat: repeat; background-size: 256px 256px; filter: grayscale(1); }
+.factory-floor::before, .blueprint::before { background-image: url('../assets/materials/ash-fuzz.webp'); mix-blend-mode: screen; opacity: .10; }
+.factory-floor::after, .blueprint::after { background-image: url('../assets/materials/ash-grain.png'); mix-blend-mode: soft-light; opacity: .14; }
+canvas { position: relative; z-index: 1; display: block; width: 100%; }
+.reference { margin-top: 24px; }
+.bench-meta { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.blueprint .table-wrap { position: relative; z-index: 1; overflow-x: auto; }
+.blueprint thead tr { background: #183454; }
+.blueprint :is(th, td):first-child { padding-left: var(--inset); }
+.blueprint :is(th, td):last-child { padding-right: var(--inset); }
+.blueprint thead th { color: #dbe7f4; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+thead th { color: var(--muted); text-align: left; padding: 10px 8px; font-weight: 400; text-transform: uppercase; vertical-align: middle; }
+tbody th, tbody td { padding: 10px 8px; text-align: left; vertical-align: top; border-top: 1px solid rgba(78, 114, 152, .35); }
+tbody tr:first-child :is(th, td) { border-top: 0; }
+tbody th { font-weight: 550; white-space: nowrap; }
+td code { font: 12px ui-monospace, SFMono-Regular, monospace; color: #c9d6e6; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#narration:not(.sr-only) { padding: 13px var(--inset); margin: 0; border-top: 1px solid var(--line); font-size: 13px; color: #efa27d; }
+@media (max-width: 900px) {
+  .bench-body { grid-template-columns: 128px minmax(0, 1fr); }
+  main { padding: 22px 24px; }
+}
+@media (max-width: 560px) {
+  :root { --gutter: 6px; --inset: 16px; }
+  .bench-body { grid-template-columns: 1fr; }
+  .process { border-right: 0; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .process-step { padding: 4px 12px 4px var(--inset); }
+  main { padding: 18px 12px; }
+  .bench-header { padding: 13px var(--inset); flex-direction: column; gap: 3px; }
+  .bench-meta { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none!important; scroll-behavior: auto!important; } }
+select { border: 0; border-bottom: 1px solid #405d7c; border-radius: 0; background: transparent; color: var(--ink); font-size: 13px; padding: 5px 2px; }
+td small { display: block; margin-top: 2px; font: 10px/12px ui-monospace, SFMono-Regular, monospace; color: #7d97b4; }
+td.muted { color: #5f7896; }
+td.strong { color: var(--ink); }
+td.up { color: #8be884; }
+td.down, td.low { color: #ef8f7a; }
+tfoot th, tfoot td { padding: 10px 8px; text-align: left; border-top: 1px solid rgba(143, 181, 222, .55); font-weight: 600; }
+.omitted tbody th { white-space: normal; width: 34%; }
+@media (max-width: 900px) { .blueprint table.wide { min-width: 760px; } }
