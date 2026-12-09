@@ -116,6 +116,8 @@ Type `/factory` (in Codex, `$factory`) and say what the figure should explain:
 
 It's best if you have your planning documents, source code, or other artifacts available for your LLM to parse.
 
+A figure is built in six phases: survey the program, map it to factory parts, write the model, lay out the factory, build the page, and check it. Each phase writes its part of a `plan.md` in the figure's folder, so any phase can start with a fresh context: an agent that can start subagents surveys a large program in one, runs the later phases in one context, and moves to a fresh one when the conversation grows long. `vp run new <name>` starts a figure, and `vp run check <url>` checks a finished one in a headless browser.
+
 <details>
 <summary><b>More prompts</b></summary>
 

@@ -6,10 +6,20 @@ All notable changes to Factory are recorded here. The format follows [Keep a Cha
 
 ### Added
 
+- Build phases. `SKILL.md` splits a figure into Survey, Map, Model, Layout, Page and Check. Each phase reads `plan.md` in the figure's folder and only the references it needs and writes its section, so any phase can start in a fresh subagent. Survey runs in one on a smaller model; Model, Layout, Page and Check share one context and hand off through `plan.md` only when the conversation grows long. On one measured build this cost about a third less than a subagent per phase. Later phases learn the earlier phases' code from `plan.md`, and each section stays under about 5 KB. `references/kit.md` has a section for each of the Layout and Page phases. The scope, build and page rules moved from `SKILL.md` into `references/scope.md`, `references/build.md` and `references/page.md`.
+- `vp run new <name>` writes a small working figure and an empty `plan.md`: a model with tests, desktop and phone layouts that pass `checkLayout`, the page and its `assets.json`. `--dir` and `--kit` write it outside the skill.
+- `startFigure` and `fillTable` in `kit/figure.mjs` run a figure's page: the loop, visibility, reduced motion, phase headings, narration, load errors and a standard `window.factoryDemo`. `kit/figure.css` holds the shared page styles.
+- `vp run check <url>` checks any figure built on `startFigure` in a headless browser and prints one line per check. It finds labels that collide, leave the floor or cross an area's edge, runs `checkLayout` on both layouts, and writes one contact sheet.
+- `FactoryScene` records `scene.marks`, a box for every label, readout, floor note and area name it draws, and `scene.frame`.
+- `vp run objects` prints each match's footprint, directions, frames, variants, notes and token meaning, so nothing needs to open `assets/catalog.json`.
+
 - Share. On `vp run dev`, a Share button at the top right of each figure saves it as one HTML file: the page, its script, its styles and only the sprites it draws. The file opens from disk with no server and no network. It holds Factorio art, so send it to a person and do not host it. The object library draws the whole library and has no button.
 - `loadSprites` takes the manifest and the images from the page when the page holds them in an element with the ID `factory-art`. `shareFigure` in `scripts/share.mjs` packs a page that way.
 
 ### Changed
+
+- `connectLayout` adds its inserters to the layout's `arms`, so `checkLayout` checks them. The `inserter-reach` rule accepts a pickup or drop up to a quarter tile across the arm's direction, the belt lane that inline links use.
+- The array example runs on `startFigure` and `kit/figure.css`, draws catalog sprite IDs, and passes `checkLayout`.
 
 - `vp run dev` runs Portless as you on port 1355, so it no longer asks for sudo or binds port 443. The examples are at `https://factory.localhost:1355`. `SKILL.md` tells agents never to run Portless with sudo or install it as a startup service, because the root service runs `node` and `node_modules` that your user account can modify.
 

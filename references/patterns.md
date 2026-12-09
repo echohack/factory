@@ -22,7 +22,8 @@ ground rules.
 
 ## Choose patterns
 
-1. Write the architecture inventory that `SKILL.md` asks for.
+1. Start from the architecture inventory in the figure's `plan.md`, which
+   [scope.md](scope.md) describes.
 2. For each item, find the pattern whose meaning matches what the code does, not
    what the item is called. A queue between two threads is a belt handoff or a
    buffer chest. A retry is a loop or recirculation. A rate limit is a pump gate or
@@ -150,7 +151,8 @@ Move and resize it, then check it.
 - `poleWire(a, b)` and `circuitWire(a, b, color)` hang copper, red and green wires
   from the game's connection points. `drillDrop(drill)` is where a drill drops.
 
-Figures keep their own pure model and `TracePlayer`, as `SKILL.md` describes. The
+Figures keep their own pure model, as `SKILL.md` describes, and play it with
+`startFigure` from `kit/figure.mjs`. The
 `flows` of a standard example are a looping illustration for the gallery: legs of
 `arm` (with an optional `hold`), `path`, `stay`, `wait` with `at`, `store` and `fly`.
 `checkMotion` rejects an inserter that carries two values or swings before it

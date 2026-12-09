@@ -22,7 +22,8 @@ export function connectLayout(layout) {
     const across = Math.abs(target.x - source.x) > Math.abs(target.y - source.y) ? 'y' : 'x';
     const route = connectStations(shift ? { ...source, [across]: source[across] + shift } : source, target); return [route.key, route];
   }));
-  return { ...layout, routes, beltTiles: Object.values(routes).flatMap(route => route.tiles) };
+  return { ...layout, routes, beltTiles: Object.values(routes).flatMap(route => route.tiles),
+    arms: [...(layout.arms ?? []), ...Object.values(routes).flatMap(route => [route.out, route.into])] };
 }
 
 export function connectStations(source, target) {

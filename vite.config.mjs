@@ -18,6 +18,8 @@ export default defineConfig({
       'import-assets': { command: 'node scripts/import-assets.mjs', cache: false },
       objects: { command: 'node scripts/list-assets.mjs', cache: false },
       patterns: { command: 'node scripts/list-patterns.mjs', cache: false },
+      new: { command: 'node scripts/new-figure.mjs', cache: false },
+      check: { command: 'node scripts/check-figure.mjs', cache: false },
       'verify-browser': { command: 'node scripts/verify-browser.mjs', cache: false },
       'verify-catalog': { command: 'node scripts/verify-catalog.mjs', cache: false },
       'verify-patterns': { command: 'node scripts/verify-patterns.mjs', cache: false },
@@ -25,7 +27,7 @@ export default defineConfig({
   },
   test: {
     root: repo,
-    include: ['tests/**/*.test.mjs'],
+    include: ['tests/**/*.test.mjs', 'examples/*/*.test.mjs'],
     environment: 'node',
     allowOnly: !process.env.CI,
     coverage: {

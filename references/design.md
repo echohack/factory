@@ -1,8 +1,8 @@
 # Midnight blueprint workbench
 
-Preserve the labeled tile grid and clear transport controls. Use near-black navy
+Preserve the labeled tile grid. Use near-black navy
 framing (#080f1c), a deep blue floor (#0c1e35), soft white type (#c9d6e6), muted
-blue secondary labels, dark steel-blue controls (#284b70), and small amber active
+blue secondary labels, dark steel-blue controls (#15283f with a #36516f border), and small amber active
 states. Keep the grid subdued (#294562 at .5 px) and avoid large pale control fills. Keep the interface blue; the native machine art
 retains its original colors. Make the factory floor the primary visual section.
 
@@ -35,7 +35,7 @@ uppercase 10 px mono `#8fb5de` on a floor-colored plate across the top edge. The
 `areas` ground rule keeps half a tile between neighboring areas; keep every label
 and readout of a part inside its area as well.
 
-Header text, sidebar headings, the first control, and table text all start on one
+Header text, sidebar headings and table text all start on one
 left edge, the `--inset` variable: 24 px on desktop and 16 px on phones. Set every
 horizontal padding inside the workbench from it instead of picking a number per
 element.

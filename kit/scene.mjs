@@ -10,7 +10,8 @@ export class FactoryScene {
     if (this.canvas.width !== Math.round(cssWidth * dpr) || this.canvas.height !== Math.round(cssHeight * dpr)) {
       this.canvas.width = Math.round(cssWidth * dpr); this.canvas.height = Math.round(cssHeight * dpr);
     }
-    const ctx = this.ctx, tile = cssWidth / layout.width;
+    const ctx = this.ctx, tile = cssWidth / layout.width, marks = [];
+    this.frame = { width: cssWidth, height: cssHeight, tile }; this.marks = marks;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cssWidth, cssHeight);
     ctx.lineWidth = .5; ctx.strokeStyle = '#294562';
     for (let x = 0; x <= layout.width; x++) { ctx.beginPath(); ctx.moveTo(x * tile, 0); ctx.lineTo(x * tile, cssHeight); ctx.stroke(); }
@@ -49,8 +50,8 @@ export class FactoryScene {
     for (const area of areas.filter(a => a.label)) {
       const text = area.label.toUpperCase(), width = ctx.measureText(text).width + 12;
       ctx.save();
-      if (area.labelEdge === 'left') { ctx.translate(area.x * tile, area.y * tile + 12); ctx.rotate(Math.PI / 2); }
-      else ctx.translate(area.x * tile + 12, area.y * tile);
+      if (area.labelEdge === 'left') { ctx.translate(area.x * tile, area.y * tile + 12); ctx.rotate(Math.PI / 2); marks.push({ kind: 'area', text, x: area.x * tile - 8, y: area.y * tile + 12, w: 16, h: width }); }
+      else { ctx.translate(area.x * tile + 12, area.y * tile); marks.push({ kind: 'area', text, x: area.x * tile + 12, y: area.y * tile - 8, w: width, h: 16 }); }
       ctx.fillStyle = '#0c1e35'; ctx.fillRect(0, -8, width, 16);
       ctx.fillStyle = '#8fb5de'; ctx.fillText(text, 6, 4);
       ctx.restore();
@@ -70,6 +71,8 @@ export class FactoryScene {
       const labelWidth = ctx.measureText(object.label.toUpperCase()).width;
       ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#9cb5d1';
       ctx.fillText(object.caption ?? '', lx, ly + 17);
+      const half = Math.max(labelWidth / 2, ctx.measureText(object.caption ?? '').width / 2);
+      marks.push({ kind: 'label', id: object.id, text: object.label, x: lx - Math.max(half, labelWidth / 2 + 11), y: ly - 10, w: Math.max(half, labelWidth / 2 + 11) + half, h: object.caption ? 31 : 14 });
       ctx.beginPath(); ctx.arc(lx - labelWidth / 2 - 8, ly - 4, 2.4, 0, Math.PI * 2);
       ctx.fillStyle = active ? '#f0b978' : '#627f9f'; ctx.fill();
       }
@@ -79,6 +82,7 @@ export class FactoryScene {
         const width = Math.max(28, ctx.measureText(text).width + 14), ry = (object.readoutY ?? object.y + 1.35) * tile;
         const rx = (object.readoutX ?? object.x) * tile;
         ctx.fillRect(rx - width / 2, ry - 12, width, 22);
+        marks.push({ kind: 'readout', id: object.id, text, x: rx - width / 2, y: ry - 12, w: width, h: 22 });
         ctx.fillStyle = '#dbe7f4'; ctx.fillText(text, rx, ry + 3);
       }
     }
@@ -86,6 +90,7 @@ export class FactoryScene {
     for (const note of layout.notes ?? []) {
       const w = ctx.measureText(note.text).width + 10;
       ctx.fillStyle = '#0c1e35'; ctx.fillRect(note.x * tile - w / 2, note.y * tile - 11, w, 16);
+      marks.push({ kind: 'note', text: note.text, x: note.x * tile - w / 2, y: note.y * tile - 11, w, h: 16 });
       ctx.fillStyle = '#9cb5d1'; ctx.fillText(note.text, note.x * tile, note.y * tile + 1);
     }
     for (const token of view.tokens ?? (view.token ? [view.token] : [])) {

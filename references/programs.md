@@ -33,7 +33,8 @@ to two queues, capacity is never exceeded, a blocked transfer retains its value,
 and restart/cancellation follow the real program. For numeric examples, include
 empty inputs, rejected inputs, and zeros; use the language’s actual numeric rules.
 
-For a whole system, start from the architecture inventory in `SKILL.md`. Map each
+For a whole system, start from the architecture inventory in the figure's `plan.md`
+that the Survey phase writes, as [scope.md](scope.md) describes. Map each
 thread to a lane of machines that runs on its own clock. Map each bounded buffer to
 a chest with a visible capacity. Give each kind of data its own item token, such as
 frames, audio chunks and packets. Then pick the arrangement from the factory

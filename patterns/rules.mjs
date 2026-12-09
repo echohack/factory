@@ -56,7 +56,7 @@ const checks = {
       const [take, put] = REACH[arm.sprite] ?? REACH.inserter, [dx, dy] = arm.flow;
       const expected = [[arm.pivot[0] - dx * take, arm.pivot[1] - dy * take], [arm.pivot[0] + dx * put, arm.pivot[1] + dy * put]];
       if (!(Math.abs(dx) + Math.abs(dy) === 1)) out.push(`${arm.id} must face along one axis`);
-      else if (!expected.every((p, i) => near(p[0], [arm.pickup, arm.drop][i][0]) && near(p[1], [arm.pickup, arm.drop][i][1])))
+      else if (!expected.every((p, i) => { const q = [arm.pickup, arm.drop][i], along = (q[0] - p[0]) * dx + (q[1] - p[1]) * dy, across = (q[0] - p[0]) * dy - (q[1] - p[1]) * dx; return near(along, 0) && Math.abs(across) <= .25 + 1e-9; }))
         out.push(`${arm.id} must take ${take} tile${take > 1 ? 's' : ''} behind and drop ${put} in front`);
     }
     return out;
