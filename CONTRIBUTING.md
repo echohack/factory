@@ -72,6 +72,12 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs vp run verify-catalog
 PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs vp run verify-patterns
 ```
 
+**Figure check.** `vp run check <url>` checks any figure built on `startFigure`: the loop, phase jumps, hidden and offscreen suspension, reduced motion, page structure, sideways scroll, `checkLayout`, and label collisions. It prints one line per check and writes `sheet.png`, one image of the desktop and phone scenes, to `.local/qa/<figure>/`. Run it on every example you change.
+
+```sh
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs vp run check http://localhost:5173/array-pipeline/
+```
+
 **Review.** [`references/verification.md`](references/verification.md) has the full list: desktop and 390 px widths, a branch outcome, an operation in progress, the final result, reduced motion, and a loop that never stops.
 
 ## House rules
@@ -90,7 +96,7 @@ These come from [`SKILL.md`](SKILL.md) and [`references/`](references). A pull r
 
 ## Changing the skill's text
 
-`SKILL.md` and `references/` are instructions an agent follows, so keep them short, exact and in the same plain voice. When you add an example, give it a folder under `examples/` with an `index.html` and an `assets.json` that lists its sprite IDs and its sidebar `"icon"`. Vite picks it up as a page, and the sidebar lists it by its `<title>`. Add it to the table in the README.
+`SKILL.md` and `references/` are instructions an agent follows, so keep them short, exact and in the same plain voice. When you add an example, start it with `vp run new <name>`, which writes a folder under `examples/` with an `index.html`, an `assets.json` that lists its sprite IDs and its sidebar `"icon"`, a model with tests, and a layout. Vite picks it up as a page, and the sidebar lists it by its `<title>`. Add it to the table in the README.
 
 ## Pull requests
 

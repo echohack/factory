@@ -11,131 +11,101 @@ Explain a program as a working factory. Moving items are values, machine cycles 
 operations, and accumulating stock is program state. The mechanism should make the
 program understandable before the reader studies its labels.
 
-Requires Node.js 20.10+, a browser, and Factorio artwork imported from the user's
+Requires a Node.js release that `engines` in `package.json` allows (Node.js 24 runs
+everything, Portless included), a browser, and Factorio artwork imported from the user's
 own copy of Factorio 2.0 with Space Age. The repository ships the library's
 manifest and catalog but no game art. If `assets/` holds no PNG files, stop and
 ask the user to import it as the README's Game assets section describes. Never
 download Factorio art from anywhere else.
 
-The repository follows Anatomy’s useful separation: instructions here, reusable
+The repository is laid out by job: instructions here, reusable
 code in `kit/`, the object library in `catalog/`, factory patterns in `patterns/`,
 complete examples in `examples/`, focused guidance in `references/`, and
 deterministic preparation/checking tools in `scripts/`.
 
-## Start from the program
+## Work in phases
 
-Read the relevant code or algorithm. Identify its input, transformations, branches,
-stored state, and observable result. Choose a small example that exercises the
-interesting behavior. Do not imply that visual concurrency or physical distances
-measure program timing unless the data supports that.
+A figure is built in six phases. Each phase starts fresh. It reads `plan.md` in
+the figure's folder and the files the table names, does its own work, writes its
+own section of `plan.md`, and ends. The plan carries everything the next phase
+needs, so no phase needs the conversation or the reading of the phase before it.
 
-## Match the system's real scope
+| Phase | Reads | Writes | Done when |
+| ----- | ----- | ------ | --------- |
+| 1. Survey | the program's code and docs; [scope.md](references/scope.md) | `plan.md` Inventory | every item has a file reference, and the expert question is answered |
+| 2. Map | `plan.md`; [scope.md](references/scope.md), [programs.md](references/programs.md), [patterns.md](references/patterns.md), [build.md](references/build.md) | `plan.md` Mapping | each inventory item has an object, a token, a pattern and a district, or an omission with a reason |
+| 3. Model | `plan.md`; [programs.md](references/programs.md), [inserters.md](references/inserters.md) | `model.mjs`, `model.test.mjs`, `plan.md` Model | tests prove the result, conservation, edge inputs, and that stepping and playback agree; the Model section lists the exports, events, state and routes |
+| 4. Layout | `plan.md`; [build.md](references/build.md), [patterns.md](references/patterns.md), the Layout section of [kit.md](references/kit.md), [design.md](references/design.md) | `layout.mjs`, its tests, `assets.json`, `plan.md` Layout | `vp test` passes, with `checkLayout` on the desktop and phone layouts, and every station the model names has a place on both |
+| 5. Page | `plan.md`; [page.md](references/page.md), [kit.md](references/kit.md), [inserters.md](references/inserters.md), [design.md](references/design.md) | `app.mjs`, `index.html`, `style.css`, `plan.md` Page | `vp test` passes, and the page loads and plays in `vp run check` |
+| 6. Check | `plan.md`; [verification.md](references/verification.md), [page.md](references/page.md), and the Layout section of [kit.md](references/kit.md) when a label or layout check fails | fixes, `plan.md` Check | `vp run check` passes and the contact sheet matches the inventory |
 
-A request to explain a system covers the whole system, not one path through it.
-"How does OBS work" means sources, compositing, audio mixing, encoders and every
-output. One frame on one belt is not enough. Before you arrange anything, write an
-architecture inventory from the code. Give a file reference for each item:
+Start with the scaffold. It writes a small working figure and an empty `plan.md`
+with one section per phase:
 
-- threads and processes, and what each one runs on its own clock
-- queues, caches and buffers, with their bounds
-- each kind of data that moves (video frames, audio chunks, packets, requests)
-- fan-out and fan-in: one producer feeding several consumers, or one stage that
-  joins several inputs
-- every rule that drops, repeats, reorders, blocks or retries data
+```sh
+vp run new <name>
+node <skill>/scripts/new-figure.mjs <name> --dir <folder> --kit factory-skill
+```
 
-Draw every component that a regular user or contributor would name when they
-describe the system. Independent threads become parallel lanes that run at the
-same time. They do not become stages of one line. Use a single line only when the
-program really is one path. Smaller examples are fine for data values, frame
-counts or time scale. They are not fine for structure.
+The first form writes to `examples/`. The second writes a figure outside the
+skill; `--kit` is how that folder imports the skill.
 
-When the system has several major parts, such as a web frontend, a worker and a
-database, or an outside service like GitHub, give each part its own named, dotted
-area with the `districts` pattern.
+When you can start subagents, run Survey, Model, Layout, Page and Check each in
+its own subagent, one after another, and do Map yourself. Give each subagent the skill
+folder, the figure folder, the source location, and its phase, and tell it to
+read `SKILL.md`, do only its phase, and reply in at most ten lines: what it
+wrote, what failed, and what the next phase must know. Read `plan.md` between
+phases instead of the files a subagent read. Survey reads the most and decides the
+least: run it on a smaller, faster model when you can. Keep Map on the strongest
+model, because the mapping decides whether the figure is right. A small program
+with one path and few stations can do Model, Layout and Page in one subagent. Without
+subagents, run the phases in order and tell the user that they can clear the
+conversation between phases, because `plan.md` holds the work.
 
-Record omissions in the figure's reference table, each with a reason. A core data
-path is never an omission: no audio in a media pipeline, no writes in a database,
-no second output when the system feeds several. Before you build, ask what an
-expert in the system would say is missing. Add it, or record why it is out of
-scope. Scale time when you must, but keep the real ratios between rates, and
-state the scale.
+## Spend context on the program
 
-Write the semantic mapping before arranging objects. Use
-[references/programs.md](references/programs.md) for mapping choices. A belt is a
-stream, an inserter is a discrete handoff, a chest is stored state, an assembler is work, and a splitter
-can represent a branch. A cache needs hit/miss behavior; a queue needs ordering.
-The name of the prop alone is not the explanation. Then choose factory patterns
-for the arrangement, as the next section describes.
+- Search the library with `vp run objects <term>` and `vp run patterns <term>`.
+  Never open `assets/catalog.json` or `assets/manifest.json`.
+- Read source files in the parts you need. Put findings in `plan.md` with a file
+  reference, not in the conversation.
+- Every later phase reads the whole plan, so keep each section of `plan.md` under
+  about 5 KB: decisions and facts with their file references, not the reasoning
+  behind them.
+- Learn the earlier phases' code from `plan.md`, not by reading their files. The
+  Model section lists the model's exports, events and state, and the Layout section
+  lists the stations and what the view must draw. To check one value, import the
+  module in a one-line script.
+- The references document the kit and the patterns. Open kit, pattern or example
+  source only for a question the references do not answer, and read only the part
+  that answers it.
+- Change files with small edits. Do not rewrite a whole module to change a few
+  lines, and do not read a file back after writing it.
+- Build the page on `startFigure` from `kit/figure.mjs` and the styles in
+  `kit/figure.css`. Write only the figure's model, layout, view and tables.
+- Check a page with `vp run check <url>`. It prints one line per check and writes
+  one contact sheet. Read the sheet; open a single screenshot only to look closer.
+  Never dump the page through browser tools such as a page read, page text or a
+  DOM snapshot: the scene is a canvas, and the check already reads the page.
+
+## Principles for every phase
+
+Explain the whole system, not one path through it. Independent threads run in
+parallel lanes, and each major part of a system gets its own dotted area. A core
+data path is never an omission. Smaller examples are fine for values, counts and
+time scale, but not for structure. [scope.md](references/scope.md) has the full
+rules.
 
 Keep the model pure and independently executable. Compute displayed values,
-counters, highlighting, and machine activity from that model. Animation may
+counters, highlighting and machine activity from that model. Animation may
 interpolate between events, but it must not invent work, lose values, or change
 the answer. A stopped machine is visually stopped.
 
-## Build from factory patterns
+A belt is a stream, an inserter is a discrete handoff, a chest is stored state,
+an assembler is work, and a splitter can represent a branch. Each item token has
+one fixed meaning; carry each kind of data on its token. Place every building,
+belt and inserter by the ground rules in `patterns/rules.mjs`.
 
-A factory pattern is an arrangement that Factorio players build again and again,
-with one fixed software meaning: a worker row is a worker pool, a splitter fan-out
-is a load balancer, backpressure is a full belt that stops its producer. The
-library in `patterns/` holds them in six families, with the ground rules every
-scene obeys, builders for their parts, and a running standard example of each.
-Read [references/patterns.md](references/patterns.md) before you lay out a scene,
-search with `vp run patterns <term>`, and open
-`https://factory.localhost:1355/#patterns` to watch the examples run.
-
-Pick a pattern for each item of the architecture inventory by what the code does:
-a queue between threads is a belt handoff or a buffer chest, a pool of identical
-workers is a worker row, a retry is a loop or recirculation, a rate limit is a pump
-gate or a circuit limit. Lay out the parts as districts, place each part's patterns
-inside its area, then route the belts between them. Keep each pattern's rules; only
-its size and counts follow the program. When no pattern fits, build from the ground
-rules and say so in your plan.
-
-The ground rules replace any placement you would otherwise improvise: an inserter
-stands between a building and its belt, belts never run into or under buildings,
-arms reach exactly the game's tiles, undergrounds pair up, pipes join only where
-they connect, areas keep apart, and poles power what they draw. Run `checkLayout`
-from `patterns/rules.mjs` on every layout, in the figure's tests, and expect no
-violations.
-
-## Build from the kit
-
-Inspect `examples/array-pipeline/model.mjs`, `app.mjs`, and `assets.json` for a
-complete small figure. Its filter/map/reduce trace matches JavaScript’s eager
-array evaluation: all filtering happens before mapping, then reduction. Do not
-silently draw it as a fused streaming pipeline.
-
-Use the example as a starting point, not a required subject or fixed layout.
-A figure is a folder under `examples/` with an `index.html`, modules that import
-the kit from `../../kit/`, and an `assets.json` that lists the sprite IDs it draws
-as `{ "ids": [...] }`. Vite picks up every such folder as a page. The sidebar at
-`https://factory.localhost:1355` lists it by its `<title>`, after `Factory ·`, with the
-icon of the object that `"icon"` in `assets.json` names.
-`kit/trace.mjs` provides deterministic looping playback and stepping. `kit/sprites.mjs`
-draws supported native sprite layers; `kit/scene.mjs` provides tile coordinates,
-belts, objects, moving value tokens, and machine activity. `kit/transport.mjs`
-places adjacent inserters and supplies pickup, carry, release, and return poses. See
-[references/kit.md](references/kit.md) before extending their interfaces.
-
-Choose from the library before inventing an asset selector. Read
-[references/catalog.md](references/catalog.md), search `vp run objects cache`,
-and inspect `assets/catalog.json` for stable IDs, roles, footprints, variants, and
-rendering limits. It contains 68 world objects and 28 item tokens. Use different
-objects when their roles help explain the program, not just to decorate it.
-
-Every object carries terms from the shared vocabulary in `catalog/vocabulary.mjs`,
-such as `load balancer`, `write-ahead log` or `dead letter`; search them with
-`vp run objects <term>`. Each item token has one fixed meaning, listed in the same
-file and as `meaning` in `catalog.json`: an iron plate is always a record, copper
-cable a packet, an electronic circuit a request. Carry each kind of data on the
-token with that meaning, and never give a token another meaning.
-
-Load only the IDs a scene uses. To expand the library, `vp run assets` reads the
-game's `data/` folder and its `--dump-data` and `--dump-icon-sprites` output.
-Read [references/assets.md](references/assets.md) for locations, coverage and
-limitations. The game data is the source of truth for dimensions, offsets,
-directions, and frame counts. Do not guess crops or substitute item icons for
-world entities without making that visual choice explicit.
+## Commands
 
 Every command runs through Vite+. From the skill directory, after `vp install`:
 
@@ -160,84 +130,8 @@ static site to `dist/` with only the sprites each page lists, and `vp preview`
 serves it on port 4173. `vp run assets` regenerates the library from the user's
 game files, and `vp test` runs the tests. Generated output is ignored by Git.
 
-## Make the mechanism legible
-
-Use Factorio’s native tile plane and fixed sprite perspective. Do not apply an
-additional isometric transform. Preserve contact points and anchors, draw shadows
-behind objects, and keep values visibly associated with their current owner.
-Place every building, belt and inserter by the ground rules in `patterns/rules.mjs`.
-
-Read [references/inserters.md](references/inserters.md) before wiring a scene.
-Show pickup, a closed hand carrying the item, release, and an empty return.
-The item follows the hand while held, occupies a real belt lane while travelling,
-and enters the destination inventory only at release. Include hand contents in
-conservation checks; never count a value in both a chest and an inserter.
-Start machine work after its input arrives.
-
-Useful detail includes real machinery, connections,
-status lamps, and stock; decorative machinery should not imply nonexistent work.
-
-Start the page with the scene's workbench. Put no masthead, wordmark, edition
-label, eyebrow, or headline above it. The workbench header names what the figure
-explains, with a one-line description, never playback status or event counts. Keep
-labels close to their stations. Label conventions where they appear in the diagram:
-a wire's meaning beside the wire, a flag beside the station that sets it. Use one
-word for one action everywhere: if three consumers read a table, all three wires
-say READS. Reveal a failure, rejection, cache miss, or bottleneck through behavior
-as well as color.
-
-Loop the factory from the moment the page loads, like a real factory that never
-stops. Give the `TracePlayer` `{ loop: true }`: after the last event it starts
-again from the first. Nothing starts or stops the loop: no play, pause, step or
-reset buttons, no keyboard shortcuts, no speed or input selectors. A click on a
-phase heading jumps to that phase, and the loop continues from there. The figure
-runs one example at one speed; compare other scenarios or inputs in the
-reference tables.
-
-Put nothing under the scene. Do not add a row of controls, narration or status
-lines, legends, phase tabs, a code listing, a live-state panel, or a footer of
-notes, disclaimers or links anywhere on the page. The scene and its
-readouts carry the state. Announce completed events in a visually hidden live region,
-and show load errors visibly. When the program runs in phases, list the phase
-headings top-down in a narrow sidebar on the left of the scene with
-`kit/process.mjs`. Use headings only. Give the active heading a lighter background
-and the amber rule, mark earlier headings done, and let a click jump to a phase. On
-phones the headings stack above the scene. Run independent work, such as separate
-consumers of one table, in parallel lanes: their headings light together, and each
-lane finishes on its own. Parallel lanes show independence, not measured timing.
-
-Put reference material below the figure in static tables that do not re-render
-during playback: each operation's inputs, rule or curve, and parameters, plus a
-worked example computed from the model. Frame each table like the scene: the
-same workbench frame and header over the same textured floor, but no tile grid.
-Draw it as a plain table: a filled header row, a thin divider between rows, and
-room around each cell. Give each table a heading and no description. The
-example's Operations table shows the pattern. Start header text, phase headings
-and table text on one left edge.
-
-Write every visible string plainly. Use titles, labels, and table cells. Cut
-taglines, explanatory paragraphs, and em dashes.
-
-Use the chosen midnight blueprint treatment: near-black navy framing, a deep blue
-floor, restrained Campfire fuzz and grain, a quiet blue tile grid, soft white station
-labels, dark steel-blue controls, amber activity, and narrow checker gutters. Keep this section the visual focus. Read
-[references/design.md](references/design.md) for the material recipe and provenance.
-Preserve the grid and labels when improving machinery or layout.
-
-Fit the scene at narrow widths; reflow its stations when simply shrinking would
-make values unreadable. Supply a DOM/text equivalent of the important state.
-Under reduced motion the loop keeps running, but draws each event's state without
-movement in between. Suspend the loop while hidden or offscreen, without a
-catch-up jump on return.
-
-## Verify the explanation
-
-Follow [references/verification.md](references/verification.md). Run the model’s
-meaningful checks and `checkLayout` on every layout, import the actual assets, and open the finished figure. Inspect
-desktop and phone layouts, a branch outcome, an operation in progress, the final
-result, and reduced motion. Check that the loop starts by itself and starts again
-after the last event, and that each new pass clears both the simulation and
-readouts.
+`vp run new <name>` makes a figure, and `vp run check <url>` checks one in a
+headless browser; see [verification.md](references/verification.md) for its setup.
 
 When refining, remove superseded directions. Keep only the chosen implementation
 and a baseline if comparison remains useful. Deliver the working figure and
@@ -249,6 +143,5 @@ Factorio artwork belongs to Wube Software. Git ignores the imported PNGs in
 `assets/`; only `manifest.json`, `catalog.json` and `materials/` are tracked. Never
 commit game art or built output. New asset selections belong in
 `catalog/objects.mjs`; regenerate their hashes and manifest with `vp run assets`.
-A factory should copy only the sprites it uses. A shared figure file holds the
-sprites of its figure, so keep it out of Git and off public hosts. This skill does
-not publish anything, install unrelated software, or change game files.
+A factory should copy only the sprites it uses. This skill does not publish
+anything, install unrelated software, or change game files.
