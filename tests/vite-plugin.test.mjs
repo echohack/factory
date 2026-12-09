@@ -8,7 +8,7 @@ const read = path => readFile(new URL(path, import.meta.url)).then(JSON.parse);
 test('each page gets only the sprites its assets.json names, with every file they draw from', async () => {
   const library = await read('../assets/manifest.json');
   const array = await read('../examples/array-pipeline/assets.json'), obs = await read('../examples/obs-pipeline/assets.json');
-  for (const [name, ids] of [['array-pipeline', Object.keys(array.sprites)], ['obs-pipeline', obs.ids]]) {
+  for (const [name, ids] of [['array-pipeline', array.ids], ['obs-pipeline', obs.ids]]) {
     const page = await pageAssets(name);
     expect(Object.keys(page.manifest.sprites)).toStrictEqual(ids);
     const files = [...new Set(ids.flatMap(id => spriteFiles(library.sprites[id])))];
