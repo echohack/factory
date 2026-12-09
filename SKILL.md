@@ -25,10 +25,10 @@ deterministic preparation/checking tools in `scripts/`.
 
 ## Work in phases
 
-A figure is built in six phases. Each phase starts fresh. It reads `plan.md` in
-the figure's folder and the files the table names, does its own work, writes its
-own section of `plan.md`, and ends. The plan carries everything the next phase
-needs, so no phase needs the conversation or the reading of the phase before it.
+A figure is built in six phases. Each phase reads `plan.md` in the figure's folder
+and the files the table names, does its own work, and writes its own section of
+`plan.md`. The plan carries everything the next phase needs, so any phase can start
+in a fresh context, without the conversation or the reading of the phase before it.
 
 | Phase | Reads | Writes | Done when |
 | ----- | ----- | ------ | --------- |
@@ -50,17 +50,21 @@ node <skill>/scripts/new-figure.mjs <name> --dir <folder> --kit factory-skill
 The first form writes to `examples/`. The second writes a figure outside the
 skill; `--kit` is how that folder imports the skill.
 
-When you can start subagents, run Survey, Model, Layout, Page and Check each in
-its own subagent, one after another, and do Map yourself. Give each subagent the skill
-folder, the figure folder, the source location, and its phase, and tell it to
-read `SKILL.md`, do only its phase, and reply in at most ten lines: what it
-wrote, what failed, and what the next phase must know. Read `plan.md` between
-phases instead of the files a subagent read. Survey reads the most and decides the
-least: run it on a smaller, faster model when you can. Keep Map on the strongest
-model, because the mapping decides whether the figure is right. A small program
-with one path and few stations can do Model, Layout and Page in one subagent. Without
-subagents, run the phases in order and tell the user that they can clear the
-conversation between phases, because `plan.md` holds the work.
+A subagent starts cold: it rereads the skill, the plan and its references, and you
+then read its reply, so delegate a phase only when that cost buys something. When
+you can start subagents, run Survey in one if the program is large, since it reads
+the most, decides the least and hands back only the Inventory; run it on a smaller,
+faster model when you can. Do Map yourself, on the strongest model, because the
+mapping decides whether the figure is right. Model, Layout, Page and Check build on
+each other's code, so run them in one context, yours or one subagent's, and hand off
+to a fresh subagent through `plan.md` at a phase boundary only when the conversation
+has grown long. Give a subagent the skill folder, the figure folder, the source
+location and its phases, and tell it to read `SKILL.md`, do only those phases, and
+reply with what it wrote, what failed and what the next phase must know, leaving the
+details in `plan.md`. Read `plan.md` after a subagent finishes instead of the files
+it read. Without subagents, run the phases in order; when the conversation grows
+long, tell the user that they can clear it at a phase boundary, because `plan.md`
+holds the work.
 
 ## Spend context on the program
 
