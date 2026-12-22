@@ -5,8 +5,24 @@ import { PACKED_ART } from '../kit/sprites.mjs';
 
 const escaped = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const closed = (text, tag) => text.replace(new RegExp(`</${tag}`, 'gi'), `<\\/${tag}`);
-const loads = /<(?:script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\b(?:src|href|data)="(?!data:|#)([^"]*)"/gi;
-const remote = /url\(\s*['"]?(?!data:|#)([^'")]+)/gi;
+const local = value => /^\s*(?:data:|#|$)/i.test(value);
+const given = match => match.slice(1).find(value => value !== undefined) ?? '';
+const tags = /<([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+const attributes = /([\w:-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)/g;
+const loading = new Set(['src', 'srcset', 'poster', 'href', 'xlink:href', 'data']);
+const urls = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]*))\s*\)/gi;
+const imports = /@import\s*(?:"([^"]*)"|'([^']*)')/gi;
+
+const styleLoads = css => [...css.matchAll(urls), ...css.matchAll(imports)].map(given).filter(value => !local(value));
+function pageLoads(html) {
+  const found = [...html.matchAll(/<style\b[^>]*>([^]*?)<\/style>/gi)].flatMap(match => styleLoads(match[1]));
+  for (const [, tag, body] of html.matchAll(tags)) for (const [, name, quoted] of body.matchAll(attributes)) {
+    const value = quoted.replace(/^["']|["']$/g, ''), attribute = name.toLowerCase();
+    if (attribute === 'style') found.push(...styleLoads(value));
+    else if (loading.has(attribute) && !['a', 'area'].includes(tag.toLowerCase()) && !local(value)) found.push(value);
+  }
+  return found;
+}
 
 export function shareName(title, name) {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -46,7 +62,7 @@ export async function shareFigure({ root, name, manifest, assets }) {
   const script = new RegExp(`<script\\b[^>]*\\bsrc="[^"]*${escaped(basename(chunks[0].fileName))}"[^>]*>\\s*</script>`);
   html = swap(html, script, hold(`<script type="module">${closed(chunks[0].code, 'script')}</script>`), 'module script');
 
-  const outside = [...html.matchAll(loads), ...sheets.flatMap(sheet => [...String(sheet.source).matchAll(remote)])].map(match => match[1]);
+  const outside = [...pageLoads(html), ...sheets.flatMap(sheet => styleLoads(String(sheet.source)))];
   if (outside.length) throw new Error(`${name} still loads files from outside the page: ${[...new Set(outside)].join(', ')}`);
 
   const files = {};

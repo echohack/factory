@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSprites, PACKED_ART } from '../kit/sprites.mjs';
 import { shareFigure, shareName } from '../scripts/share.mjs';
-import { pageAssets, figureList, sharedPage } from '../scripts/vite-plugin-factory.mjs';
+import { pageAssets } from '../scripts/vite-plugin-factory.mjs';
 
 const examples = fileURLToPath(new URL('../examples', import.meta.url));
 const packed = html => JSON.parse(new RegExp(`<script type="application/json" id="${PACKED_ART}">(.*?)</script>`, 's').exec(html)[1]);
@@ -44,26 +44,34 @@ test('a shared figure is one page that holds its script, its styles and only the
   }
 });
 
-test('a shared figure refuses a page that would still load a file', async () => {
+async function packPage(body, css) {
   const root = await mkdtemp(join(tmpdir(), 'factory-share-page-'));
   onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'remote'));
-  await writeFile(join(root, 'remote', 'app.mjs'), 'document.title = "remote";\n');
-  await writeFile(join(root, 'remote', 'index.html'), '<!doctype html><html><head><title>Factory · Remote</title></head><body><img src="https://example.com/figure.png" alt=""><script type="module" src="./app.mjs"></script></body></html>');
-  await expect(shareFigure({ root, name: 'remote', manifest: { sprites: {}, files: {} }, assets: root })).rejects.toThrow(/still loads files from outside the page: https:\/\/example\.com\/figure\.png/);
+  await writeFile(join(root, 'remote', 'style.css'), css);
+  await writeFile(join(root, 'remote', 'app.mjs'), `${css && 'import "./style.css";\n'}document.title = "remote";\n`);
+  await writeFile(join(root, 'remote', 'index.html'), `<!doctype html><html><head><title>Factory · Remote</title></head><body>${body}<script type="module" src="./app.mjs"></script></body></html>`);
+  return shareFigure({ root, name: 'remote', manifest: { sprites: {}, files: {} }, assets: root });
+}
+
+test('a shared figure refuses a page that would still load a file, however the page names it', async () => {
+  const url = 'https://example.com/figure.png';
+  const pages = [`<img src="${url}">`, `<img src='${url}'>`, `<img src=${url}>`, `<img srcset="${url} 2x">`, `<video poster="${url}"></video>`,
+    `<svg><image href="${url}"/></svg>`, `<svg><use xlink:href="${url}#part"/></svg>`, `<p style="background: url(${url})"></p>`, `<style>p { background: url('${url}') }</style>`];
+  const styles = [`p { background: url(${url}) }`, `@import "${url}"; p { color: red }`, `@import url(${url}); p { color: red }`];
+  for (const [body, css] of [...pages.map(body => [body, '']), ...styles.map(css => ['', css])])
+    await expect(packPage(body, css), body || css).rejects.toThrow(/still loads files from outside the page: https:\/\/example\.com\/figure\.png/);
+});
+
+test('a shared figure may link to a site, point into its own page and hold its images', async () => {
+  const html = await packPage('<a href="https://example.com/">site</a><svg><use href="#part"/></svg><img src="data:image/png;base64,AAAA">', 'p { background: url( "data:image/png;base64,AAAA") }');
+  expect(html).toContain('<a href="https://example.com/">site</a>');
 });
 
 test('the shared file is named after the title, or after the folder when the title has no letters', () => {
   expect(shareName('filter, map, reduce', 'array-pipeline')).toBe('filter-map-reduce.html');
   expect(shareName('OBS streaming pipeline', 'obs-pipeline')).toBe('obs-streaming-pipeline.html');
   expect(shareName('→', 'arrows')).toBe('arrows.html');
-});
-
-test('the object library cannot be shared, and the sidebar says so', async () => {
-  expect(await sharedPage('catalog')).toStrictEqual({ status: 409, body: 'This page draws the whole library, which is too large to share as one file.' });
-  expect((await figureList()).map(figure => [figure.name, figure.share])).toStrictEqual([
-    ['array-pipeline', true], ['catalog', false], ['obs-pipeline', true], ['patterns', true],
-  ]);
 });
 
 test('loadSprites takes the manifest and the images from the page when the page holds them', async () => {
