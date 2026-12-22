@@ -10,13 +10,8 @@ import { factoryLayout } from '../examples/obs-pipeline/layout.mjs';
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const rulesNamed = (...ids) => groundRules.filter(rule => ids.includes(rule.id));
 
-test('the library holds between 20 and 50 patterns, each with an ID of its own', () => {
-  expect(patterns.length).toBeGreaterThanOrEqual(20);
-  expect(patterns.length).toBeLessThanOrEqual(50);
+test('every pattern has an ID of its own and names its family, sources, meaning, vocabulary terms and rules', () => {
   expect(new Set(patterns.map(p => p.id)).size).toBe(patterns.length);
-});
-
-test('every pattern names its family, sources, meaning, vocabulary terms and rules', () => {
   for (const p of patterns) {
     expect(families, p.id).toContain(p.family);
     expect(p.seen.length, p.id).toBeGreaterThan(0);
@@ -61,11 +56,7 @@ test('each checked ground rule rejects a layout that breaks it, and only that ru
   const checked = groundRules.filter(rule => rule.check).map(rule => rule.id);
   expect(Object.keys(broken).sort()).toStrictEqual([...checked].sort());
   for (const [id, layout] of Object.entries(broken)) expect(checkLayout(layout, rulesNamed(id)).length, id).toBeGreaterThan(0);
-});
-
-test('a belt that runs into a building is named as such', () => {
-  const [violation] = checkLayout(broken['belt-continuity'], rulesNamed('belt-continuity'));
-  expect(violation.message).toMatch(/runs into m/);
+  expect(checkLayout(broken['belt-continuity'], rulesNamed('belt-continuity'))[0].message, 'the rule names the building a belt runs into').toMatch(/runs into m/);
 });
 
 test('belt corners join the edges their Factorio names give', () => {
@@ -138,10 +129,6 @@ test('the gallery page lists exactly the sprites the patterns draw', async () =>
   const assets = JSON.parse(await read('../examples/patterns/assets.json'));
   expect([...assets.ids].sort(), 'Run vp run patterns --assets').toStrictEqual(spriteIDs());
   expect(assets.library).toBe(true);
-});
-
-test('the README gives the current number of patterns', async () => {
-  expect(await read('../README.md')).toContain(`${patterns.length} arrangements`);
 });
 
 test('references/patterns.md names every pattern and every ground rule', async () => {

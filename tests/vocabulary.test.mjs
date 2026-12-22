@@ -3,10 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { vocabulary, tags, meanings } from '../catalog/vocabulary.mjs';
 import { objects, tokens } from '../catalog/objects.mjs';
 
-test('the vocabulary has no repeated terms', () => {
-  expect(new Set(vocabulary).size).toBe(vocabulary.length);
-});
-
 test('every object carries four to eight vocabulary terms', () => {
   for (const object of objects) {
     expect(object.roles.length, object.id).toBeGreaterThanOrEqual(4);
@@ -16,7 +12,8 @@ test('every object carries four to eight vocabulary terms', () => {
   }
 });
 
-test('every vocabulary term names at least one object', () => {
+test('every vocabulary term appears once and names at least one object', () => {
+  expect(new Set(vocabulary).size).toBe(vocabulary.length);
   const used = new Set(objects.flatMap(object => object.roles));
   expect(vocabulary.filter(term => !used.has(term))).toStrictEqual([]);
 });

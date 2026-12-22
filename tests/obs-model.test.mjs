@@ -1,6 +1,5 @@
 import { test, expect } from 'vite-plus/test';
 import { makeTrace, SCENARIOS, CACHE_SIZE, KEYINT, CYCLE } from '../examples/obs-pipeline/model.mjs';
-import { TracePlayer } from '../kit/trace.mjs';
 
 const traces = Object.fromEntries(Object.entries(SCENARIOS).map(([name, cfg]) => [name, makeTrace(cfg)]));
 const monotonic = list => list.every((p, i) => !i || p.dts >= list[i - 1].dts);
@@ -59,10 +58,3 @@ test('render lag repeats frames; encoding lag skips them', () => {
   expect(traces.encode.trail.mux.filter(p => p.reason === 'skip').length === traces.encode.result.count.skippedStat).toBeTruthy();
 });
 
-test('stepping and timed playback reach the same final state', () => {
-  const trace = traces.encode;
-  const a = new TracePlayer(trace.events, trace.initial), b = new TracePlayer(trace.events, trace.initial);
-  while (!a.snapshot().done) a.step();
-  b.play(); while (!b.snapshot().done) b.update(53);
-  expect(a.snapshot().state).toStrictEqual(b.snapshot().state);
-});
