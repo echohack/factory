@@ -2,7 +2,7 @@ import { makeTrace, SCENARIOS, CACHE_SIZE, HANDOFF, RELEASE, CYCLE, INTERVAL, DR
 import { TracePlayer } from '../../kit/trace.mjs';
 import { loadSprites } from '../../kit/sprites.mjs';
 import { FactoryScene } from '../../kit/scene.mjs';
-import { swing, pointOnPath } from '../../kit/transport.mjs';
+import { swing, pointOnPath, BELT_FRAMES_PER_MS } from '../../kit/transport.mjs';
 import { processOutline } from '../../kit/process.mjs';
 import { factoryLayout } from './layout.mjs';
 const $ = id => document.getElementById(id);
@@ -80,7 +80,7 @@ function render() {
   const state = snap.event ? snap.event.before : snap.state;
   const on = working(state, t), still = media.matches;
   const { arms, tokens } = handoffs(l, state, still && snap.event ? snap.event.from : t);
-  scene.render(l, { beltFrame: frameClock / 60, arms, tokens, active: on,
+  scene.render(l, { beltFrame: frameClock * BELT_FRAMES_PER_MS, arms, tokens, active: on,
     frames: Object.fromEntries(on.filter(m => ANIMATED.includes(m)).map(m => [m, still ? 0 : t / 1.2])),
     variants: { preview: on.includes('gfx') ? 'on' : 'off' }, readouts: readouts(state, t) });
   if (snap.done) outline.set('done'); else outline.set(laneActive(state, t), { done: [] });

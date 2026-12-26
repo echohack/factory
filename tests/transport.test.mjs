@@ -1,7 +1,7 @@
 import { test, expect } from 'vite-plus/test';
-import { connectStations, connectLayout, swing, transferView } from '../kit/transport.mjs';
+import { connectStations, connectLayout, swing, transferView, transferMs, SWING_MS, BELT_SPEED, BELT_FRAMES_PER_MS } from '../kit/transport.mjs';
 import { factoryLayout } from '../examples/array-pipeline/layout.mjs';
-import { makeTrace, DEFAULT_INPUT } from '../examples/array-pipeline/model.mjs';
+import { makeTrace, DEFAULT_INPUT, BELT_TILES } from '../examples/array-pipeline/model.mjs';
 
 const near = (a, b) => a.forEach((v, i) => expect(Math.abs(v - b[i]) < 1e-9).toBeTruthy());
 const inBuilding = (tile, object) => Math.abs(tile.x - object.x) < (object.size ?? 1) / 2 && Math.abs(tile.y - object.y) < (object.size ?? 1) / 2;
@@ -44,6 +44,33 @@ test('handoffs meet exactly; carried tokens follow the closed hand and return sw
   }
   expect(view('return', .5).token).toBe(null);
   expect(view('return', .5).arms.some(a => a.closed)).toBe(false);
+});
+
+test('an arm turns at a steady speed, carrying and returning', () => {
+  const { out } = connectLayout(factoryLayout()).routes['input:filter'];
+  const angle = (p, back) => { const [x, y] = swing(out, p, back); return Math.atan2(y - out.pivot[1], x - out.pivot[0]); };
+  const turns = back => Array.from({ length: 10 }, (_, i) => (angle((i + 1) / 10, back) - angle(i / 10, back) + 4 * Math.PI) % (2 * Math.PI));
+  for (const turn of turns(false)) expect(turn).toBeCloseTo(turns(false)[0], 9);
+  for (const turn of turns(true)) expect(turn).toBeCloseTo(turns(true)[0], 9);
+});
+
+test('the empty output arm returns at its own speed, and never faster than the belt stage allows', () => {
+  const { routes } = connectLayout(factoryLayout()), { out } = routes['input:filter'];
+  const hand = (duration, ms) => transferView(routes, { route: 'input:filter', stage: 'belt', duration, value: 2 }, ms / duration).arms.find(a => a.id === out.id).hand;
+  near(hand(1500, SWING_MS.inserter / 2), swing(out, .5, true));
+  near(hand(1500, SWING_MS.inserter), out.pickup);
+  near(hand(300, 150), swing(out, .5, true));
+  near(hand(300, 300), out.pickup);
+});
+
+test('stage times come from the game, and an item keeps pace with the belt under it', () => {
+  expect(transferMs(3.75)).toStrictEqual({ out: 595, belt: 2000, in: 595, return: 595 });
+  expect(transferMs(3.75, { arm: 'fast-inserter', belt: 'fast-transport-belt' })).toStrictEqual({ out: 208, belt: 1000, in: 208, return: 208 });
+  expect(BELT_FRAMES_PER_MS * 1000 / 32).toBe(BELT_SPEED['transport-belt']);
+  const { events } = makeTrace(DEFAULT_INPUT), rides = events.filter(e => e.stage === 'belt');
+  expect(rides.length).toBeGreaterThan(0);
+  for (const narrow of [false, true]) for (const { beltPath: [a, b] } of Object.values(connectLayout(factoryLayout(narrow)).routes)) expect(Math.hypot(b[0] - a[0], b[1] - a[1])).toBeCloseTo(BELT_TILES, 9);
+  for (const ride of rides) expect(BELT_TILES / ride.duration * 1000).toBeCloseTo(BELT_SPEED['transport-belt'], 2);
 });
 
 test('stock plus the single in-flight value is conserved; recipients only gain stock at release', () => {

@@ -1,3 +1,4 @@
+export { SWING_MS, BELT_SPEED } from '../kit/transport.mjs';
 export const TILES = {
   'wooden-chest': [1, 1], 'iron-chest': [1, 1], 'steel-chest': [1, 1], 'passive-provider-chest': [1, 1], 'active-provider-chest': [1, 1],
   'storage-chest': [1, 1], 'buffer-chest': [1, 1], 'requester-chest': [1, 1],
@@ -17,9 +18,6 @@ export const INVENTORY = new Set(['wooden-chest', 'iron-chest', 'steel-chest', '
   'chemical-plant', 'centrifuge', 'cryogenic-plant', 'lab', 'biolab', 'crusher', 'boiler', 'nuclear-reactor', 'roboport']);
 export const REACH = { inserter: [1, 1.2], 'burner-inserter': [1, 1.2], 'fast-inserter': [1, 1.2], 'bulk-inserter': [1, 1.2],
   'stack-inserter': [1, 1.2], 'long-handed-inserter': [2, 2.2] };
-export const SWING_MS = { inserter: 595, 'burner-inserter': 641, 'fast-inserter': 208, 'long-handed-inserter': 417,
-  'bulk-inserter': 208, 'stack-inserter': 208 };
-export const BELT_SPEED = { 'transport-belt': 1.875, 'fast-transport-belt': 3.75, 'express-transport-belt': 5.625, 'turbo-transport-belt': 7.5 };
 export const UNDERGROUND_GAP = { 'underground-belt': 4, 'fast-underground-belt': 6, 'express-underground-belt': 8, 'turbo-underground-belt': 10 };
 export const SUPPLY = { 'small-electric-pole': 2.5, 'medium-electric-pole': 3.5, 'big-electric-pole': 2, substation: 9 };
 export const WIRE_REACH = { 'small-electric-pole': 7.5, 'medium-electric-pole': 9, 'big-electric-pole': 32, substation: 18 };

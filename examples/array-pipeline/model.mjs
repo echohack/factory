@@ -1,3 +1,7 @@
+import { transferMs } from '../../kit/transport.mjs';
+
+export const BELT_TILES = 2.8;
+const MS = transferMs(BELT_TILES);
 export const DEFAULT_INPUT = [2, 5, 4, 7, 6, 3, 8, 1];
 export const SOURCE_LINES = [
   'const result = input',
@@ -13,7 +17,7 @@ export function makeTrace(input) {
   const initial = structuredClone(state), events = [];
   const emit = (fields, change = () => {}) => {
     const before = structuredClone(state); change();
-    events.push({ duration: 350, ...fields, before, after: structuredClone(state) });
+    events.push({ duration: 700, ...fields, before, after: structuredClone(state) });
   };
   const transfer = (from, to, value, line, receive = () => {}) => {
     const common = { kind: 'transfer', phase: state.phase, line, from, to, value, route: `${from}:${to}` };
@@ -21,14 +25,14 @@ export function makeTrace(input) {
       state.stock[from]--; state.transit = { from, to, value, holder: 'out' };
       if (from in state.resident) state.resident[from] = null;
     });
-    emit({ ...common, stage: 'out', duration: 280, message: `The output inserter places ${value} on the belt.` }, () => { state.transit.holder = 'belt'; });
-    emit({ ...common, stage: 'belt', duration: 360, message: `${value} reaches the input inserter for ${to}.` }, () => { state.transit.holder = 'in'; });
-    emit({ ...common, stage: 'in', duration: 280, message: `The input inserter releases ${value} into ${to}.` }, () => {
+    emit({ ...common, stage: 'out', duration: MS.out, message: `The output inserter places ${value} on the belt.` }, () => { state.transit.holder = 'belt'; });
+    emit({ ...common, stage: 'belt', duration: MS.belt, message: `${value} reaches the input inserter for ${to}.` }, () => { state.transit.holder = 'in'; });
+    emit({ ...common, stage: 'in', duration: MS.in, message: `The input inserter releases ${value} into ${to}.` }, () => {
       state.stock[to]++; state.transit = null;
       if (to in state.resident) state.resident[to] = value;
       receive();
     });
-    emit({ ...common, stage: 'return', duration: 180, message: `The ${to} inserter returns empty.` });
+    emit({ ...common, stage: 'return', duration: MS.return, message: `The ${to} inserter returns empty.` });
   };
   for (const value of input) {
     transfer('input', 'filter', value, 1);

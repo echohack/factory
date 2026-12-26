@@ -2,6 +2,7 @@ import { TracePlayer } from './trace.mjs';
 import { loadSprites } from './sprites.mjs';
 import { FactoryScene } from './scene.mjs';
 import { processOutline } from './process.mjs';
+import { BELT_FRAMES_PER_MS } from './transport.mjs';
 
 const find = target => typeof target === 'string' ? document.getElementById(target) : target;
 const make = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };
@@ -49,7 +50,7 @@ export async function startFigure({
     if (!scene) return;
     const snap = player.snapshot(), reduced = reducedMedia.matches, l = current();
     const info = { snap, state: snap.state, event: snap.event, layout: l, reduced, narrow: narrowMedia.matches,
-      progress: reduced ? 0 : snap.progress, clock, beltFrame: clock / 60,
+      progress: reduced ? 0 : snap.progress, clock, beltFrame: clock * BELT_FRAMES_PER_MS,
       frames: ids => Object.fromEntries([].concat(ids ?? []).filter(Boolean).map(id => [id, clock / 55])) };
     if (draw) draw(scene, info); else scene.render(l, view(info));
     if (outline) {

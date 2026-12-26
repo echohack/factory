@@ -1,5 +1,4 @@
-import { swing, pointOnPath } from '../kit/transport.mjs';
-import { SWING_MS, BELT_SPEED } from './build.mjs';
+import { swing, pointOnPath, SWING_MS, BELT_SPEED } from '../kit/transport.mjs';
 
 const ROBOT_SPEED = 3;
 const length = points => points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]), 0);

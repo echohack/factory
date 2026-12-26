@@ -1,5 +1,6 @@
 import { loadSprites } from '../../kit/sprites.mjs';
 import { FactoryScene } from '../../kit/scene.mjs';
+import { BELT_FRAMES_PER_MS } from '../../kit/transport.mjs';
 import { patterns, families, groundRules, checkLayout, sources } from '../../patterns/index.mjs';
 import { timeline, motion, checkMotion } from '../../patterns/motion.mjs';
 const $ = id => document.getElementById(id);
@@ -45,7 +46,7 @@ function draw(card) {
   if (!card.scene || card.frame.hidden) return;
   const { example, plan } = card, m = motion(example, clock, plan), still = reduced.matches;
   card.scene.render({ ...example, objects: [...example.objects, ...m.robots] }, {
-    beltFrame: still ? 0 : clock * .06, arms: m.arms, tokens: m.tokens, frames: still ? {} : m.frames,
+    beltFrame: still ? 0 : clock * BELT_FRAMES_PER_MS, arms: m.arms, tokens: m.tokens, frames: still ? {} : m.frames,
     readouts: example.readouts?.(m.held, clock, m.stored), variants: example.variants?.(m.held, clock, m.stored) });
 }
 const drawAll = () => cards.forEach(draw);

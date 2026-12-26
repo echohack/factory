@@ -25,7 +25,7 @@ function tables() {
 }
 
 await startFigure({
-  trace, layout, view, describe, tables, steps: STEPS,
+  trace, layout, view, describe, tables, steps: STEPS, speed: 2,
   jump: key => { const i = trace.events.findIndex(e => e.phase === key); return i <= 0 ? 0 : i + 1; },
   announce: (snap, t) => snap.done ? `Complete. The result is ${t.events.at(-1).after.sum}.` : snap.index ? t.events[snap.index - 1].message : 'Starting.',
   expose: {
