@@ -1,27 +1,27 @@
 const E = [1, 0], S = [0, 1], N = [0, -1];
 const STATIONS = [
-  ['camera', 'pumpjack', 3, 3.5, 5.5, 'Camera', 'async source, 60 fps'],
-  ['asyncq', 'steel-chest', 1, 11.5, 5.5, 'Async frames', 'camera queue'],
-  ['unused', 'wooden-chest', 1, 11.5, 10.5, 'Released', 'never rendered'],
-  ['gfx', 'assembling-machine-3', 3, 19.5, 5.5, 'Graphics thread', 'compose, scale, NV12'],
-  ['game', 'burner-mining-drill', 2, 20, 9, 'Game capture', 'sync source'],
-  ['preview', 'small-lamp', 1, 22.5, 9.5, 'Preview', 'render_displays'],
-  ['skipped', 'wooden-chest', 1, 18.5, 11.5, 'Skipped', 'cache full'],
-  ['cache', 'steel-chest', 1, 27.5, 5.5, 'Frame cache', 'video-io, 6 slots'],
-  ['venc', 'chemical-plant', 3, 35.5, 5.5, 'x264', 'video-io thread'],
-  ['stream', 'assembling-machine-1', 3, 43.5, 5.5, 'Stream output', 'interleave A/V'],
-  ['sendbuf', 'buffer-chest', 1, 51.5, 5.5, 'Send buffer', 'RTMP queue'],
-  ['dropped', 'wooden-chest', 1, 51.5, 11.5, 'Dropped', 'P-frames'],
-  ['uplink', 'assembling-machine-2', 3, 59.5, 5.5, 'Uplink', 'send thread'],
-  ['mic', 'pumpjack', 3, 3.5, 14.5, 'Mic', 'async audio'],
-  ['micbuf', 'steel-chest', 1, 11.5, 14.5, 'Mic buffer', ''],
-  ['desk', 'pumpjack', 3, 3.5, 18.5, 'Desktop audio', 'async audio'],
-  ['deskbuf', 'steel-chest', 1, 11.5, 18.5, 'Desktop buffer', ''],
-  ['mixer', 'foundry', 5, 19.5, 16.5, 'Audio thread', 'mix 1024 samples'],
-  ['aenc', 'chemical-plant', 3, 27.5, 16.5, 'AAC', 'audio-io thread'],
-  ['record', 'assembling-machine-1', 3, 43.5, 16.5, 'Recording output', 'interleave A/V'],
-  ['mux', 'assembling-machine-2', 3, 51.5, 16.5, 'ffmpeg-mux', 'separate process'],
-  ['file', 'steel-chest', 1, 59.5, 16.5, 'recording.mkv', '']
+  ['camera', 'pumpjack', 3, 3.5, 5.5, 'Camera'],
+  ['asyncq', 'steel-chest', 1, 11.5, 5.5, 'Async frames'],
+  ['unused', 'wooden-chest', 1, 11.5, 10.5, 'Released'],
+  ['gfx', 'assembling-machine-3', 3, 19.5, 5.5, 'Graphics thread'],
+  ['game', 'burner-mining-drill', 2, 20, 9, 'Game capture'],
+  ['preview', 'small-lamp', 1, 22.5, 9.5, 'Preview'],
+  ['skipped', 'wooden-chest', 1, 18.5, 11.5, 'Skipped'],
+  ['cache', 'steel-chest', 1, 27.5, 5.5, 'Frame cache'],
+  ['venc', 'chemical-plant', 3, 35.5, 5.5, 'x264'],
+  ['stream', 'assembling-machine-1', 3, 43.5, 5.5, 'Stream output'],
+  ['sendbuf', 'buffer-chest', 1, 51.5, 5.5, 'Send buffer'],
+  ['dropped', 'wooden-chest', 1, 51.5, 11.5, 'Dropped'],
+  ['uplink', 'assembling-machine-2', 3, 59.5, 5.5, 'Uplink'],
+  ['mic', 'pumpjack', 3, 3.5, 14.5, 'Mic'],
+  ['micbuf', 'steel-chest', 1, 11.5, 14.5, 'Mic buffer'],
+  ['desk', 'pumpjack', 3, 3.5, 18.5, 'Desktop audio'],
+  ['deskbuf', 'steel-chest', 1, 11.5, 18.5, 'Desktop buffer'],
+  ['mixer', 'foundry', 5, 19.5, 16.5, 'Audio thread'],
+  ['aenc', 'chemical-plant', 3, 27.5, 16.5, 'AAC'],
+  ['record', 'assembling-machine-1', 3, 43.5, 16.5, 'Recording output'],
+  ['mux', 'assembling-machine-2', 3, 51.5, 16.5, 'ffmpeg-mux'],
+  ['file', 'steel-chest', 1, 59.5, 16.5, 'recording.mkv']
 ];
 const ROUTE_SPECS = [
   ['camera:asyncq', [4.5, 5.5], E, [11.5, 5.5], E],
@@ -117,11 +117,11 @@ const AREAS = [
 ];
 
 export function factoryLayout(mobile = false) {
-  const objects = STATIONS.map(([id, sprite, size, x0, y0, label, caption]) => {
+  const objects = STATIONS.map(([id, sprite, size, x0, y0, label]) => {
     const [x, y] = mobile ? [y0, x0] : [x0, y0];
     const [labelX, labelY] = mobile ? MOBILE[id][1] : DESKTOP_LABELS[id], ro = mobile ? MOBILE[id][2] : DESKTOP_READOUTS[id];
-    if (mobile) { label = MOBILE[id][0]; caption = ''; }
-    return { id, sprite, size, x, y, label, caption, labelX, labelY, labelPlate: mobile,
+    if (mobile) label = MOBILE[id][0];
+    return { id, sprite, size, x, y, label, labelX, labelY, labelPlate: mobile,
       ...(ro ? { readoutX: ro[0], readoutY: ro[1] } : {}),
       variant: sprite === 'chemical-plant' ? (mobile ? 'south' : 'east') : sprite === 'burner-mining-drill' ? (mobile ? 'west' : 'north') : sprite === 'small-lamp' ? 'off' : undefined };
   });

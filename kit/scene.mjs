@@ -62,19 +62,12 @@ export class FactoryScene {
       ctx.textAlign = 'center'; ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
       if (object.label) {
       if (object.labelPlate) {
-        const labelW = ctx.measureText(object.label.toUpperCase()).width + 24;
-        ctx.font = '11px system-ui, sans-serif'; const w = Math.max(labelW, ctx.measureText(object.caption ?? '').width + 12);
-        ctx.fillStyle = '#0c1e35'; ctx.fillRect(lx - w / 2, ly - 13, w, object.caption ? 36 : 19);
-        ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
+        const w = ctx.measureText(object.label.toUpperCase()).width + 24;
+        ctx.fillStyle = '#0c1e35'; ctx.fillRect(lx - w / 2, ly - 13, w, 19);
       }
       ctx.fillStyle = active ? '#f0b978' : '#c9d6e6'; ctx.fillText(object.label.toUpperCase(), lx, ly);
       const labelWidth = ctx.measureText(object.label.toUpperCase()).width;
-      ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#9cb5d1';
-      ctx.fillText(object.caption ?? '', lx, ly + 17);
-      const half = Math.max(labelWidth / 2, ctx.measureText(object.caption ?? '').width / 2);
-      marks.push({ kind: 'label', id: object.id, text: object.label, x: lx - Math.max(half, labelWidth / 2 + 11), y: ly - 10, w: Math.max(half, labelWidth / 2 + 11) + half, h: object.caption ? 31 : 14 });
-      ctx.beginPath(); ctx.arc(lx - labelWidth / 2 - 8, ly - 4, 2.4, 0, Math.PI * 2);
-      ctx.fillStyle = active ? '#f0b978' : '#627f9f'; ctx.fill();
+      marks.push({ kind: 'label', id: object.id, text: object.label, x: lx - labelWidth / 2, y: ly - 10, w: labelWidth, h: 14 });
       }
       ctx.textAlign = 'center';
       if (view.readouts?.[object.id] != null) {

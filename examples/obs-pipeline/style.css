@@ -26,7 +26,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .workbench { border: 1px solid #304a66; border-radius: 5px; overflow: hidden; background: var(--surface); }
 .bench-header { display: flex; align-items: baseline; gap: 14px; padding: 15px var(--inset); border-bottom: 1px solid var(--line); }
 .bench-header h2 { font-size: 13px; font-weight: 600; margin: 0; white-space: nowrap; }
-.bench-summary { margin: 0; font-size: 12px; color: var(--muted); }
 .bench-body { display: grid; grid-template-columns: 140px minmax(0, 1fr); }
 .process { border-right: 1px solid var(--line); background: #0d1a2c; padding: 14px 0; }
 .process-steps { list-style: none; margin: 0; padding: 0; }
