@@ -38,7 +38,7 @@ It checks, at 1440 px, at 390 px on a phone, and with reduced motion:
 - the page never scrolls sideways, and phase headings stack above the scene on
   phones
 - `checkLayout` finds no violations on the desktop and phone layouts
-- no label, caption, readout, floor note or area name overlaps another, leaves
+- no label, readout, floor note or area name overlaps another, leaves
   the floor, or crosses the edge of a dotted area, at events sampled across the
   loop
 

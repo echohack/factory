@@ -104,6 +104,9 @@ counters, highlighting and machine activity from that model. Animation may
 interpolate between events, but it must not invent work, lose values, or change
 the answer. A stopped machine is visually stopped.
 
+Draw no status dots. A station shows its state through its machine, its stock or a
+wired lamp that the model drives, and its name turns amber while it works.
+
 A belt is a stream, an inserter is a discrete handoff, a chest is stored state,
 an assembler is work, and a splitter can represent a branch. Each item token has
 one fixed meaning; carry each kind of data on its token. Place every building,

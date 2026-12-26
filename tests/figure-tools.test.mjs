@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { labelProblems, sample, position, figureName } from '../scripts/figure-checks.mjs';
 import { checkLayout } from '../patterns/rules.mjs';
+import { FactoryScene } from '../kit/scene.mjs';
 
 const script = fileURLToPath(new URL('../scripts/new-figure.mjs', import.meta.url));
 const box = (kind, text, x, y, w = 40, h = 14) => ({ kind, text, x, y, w, h });
@@ -46,6 +47,31 @@ test('the scaffold writes a working figure whose layouts pass the ground rules',
     expect(spawnSync(process.execPath, [script, 'tiny-figure', '--dir', dir]).status).toBe(1);
     expect(spawnSync(process.execPath, [script, 'Bad Name', '--dir', dir]).status).toBe(2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('stations and page headers carry no description', async () => {
+  const root = fileURLToPath(new URL('..', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'factory-new-'));
+  try {
+    execFileSync(process.execPath, [script, 'named', '--dir', dir], { stdio: 'pipe' });
+    for (const folder of [join(root, 'examples/array-pipeline'), join(root, 'examples/obs-pipeline'), join(dir, 'named')]) {
+      const { factoryLayout } = await import(pathToFileURL(join(folder, 'layout.mjs')).href);
+      for (const narrow of [false, true]) for (const object of factoryLayout(narrow).objects) expect(object).not.toHaveProperty('caption');
+      expect(readFileSync(join(folder, 'index.html'), 'utf8')).not.toMatch(/class="bench-header">(?:(?!<\/div>).)*<p\b/s);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a station is drawn with its name and no status dot', () => {
+  const calls = [], ctx = new Proxy({}, {
+    get: (own, key) => own[key] ?? ((...args) => { calls.push([key, ...args]); return { width: String(args[0]).length * 7 }; })
+  });
+  const canvas = { style: {}, clientWidth: 400, getContext: () => ctx }, atlas = { draw() {}, drawInserter() {} };
+  globalThis.devicePixelRatio ??= 1;
+  const scene = new FactoryScene(canvas, atlas);
+  scene.render({ width: 10, height: 10, objects: [{ id: 'plan', sprite: 'lab', x: 5, y: 5, label: 'Plan' }] }, { active: 'plan' });
+  expect(calls.filter(([name]) => name === 'fillText')).toStrictEqual([['fillText', 'PLAN', 200, 112]]);
+  expect(calls.map(([name]) => name)).not.toContain('arc');
+  expect(scene.marks).toStrictEqual([{ kind: 'label', id: 'plan', text: 'Plan', x: 186, y: 102, w: 28, h: 14 }]);
 });
 
 test('a scaffold for another package imports the skill by name', () => {

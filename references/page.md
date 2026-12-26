@@ -20,9 +20,9 @@ Useful detail includes real machinery, connections,
 status lamps, and stock; decorative machinery should not imply nonexistent work.
 
 Start the page with the scene's workbench. Put no masthead, wordmark, edition
-label, eyebrow, or headline above it. The workbench header names what the figure
-explains, with a one-line description, never playback status or event counts. Keep
-labels close to their stations. Label conventions where they appear in the diagram:
+label, eyebrow, or headline above it. The workbench header holds the name of what
+the figure explains. A station's label is its name. Keep labels close to their
+stations. Label conventions where they appear in the diagram:
 a wire's meaning beside the wire, a flag beside the station that sets it. Use one
 word for one action everywhere: if three consumers read a table, all three wires
 say READS. Reveal a failure, rejection, cache miss, or bottleneck through behavior

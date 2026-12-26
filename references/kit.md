@@ -25,7 +25,7 @@ passes `shadow`, `platform`, then `arm` in the scene's appropriate depth order.
 
 `kit/scene.mjs` exports `FactoryScene(canvas, atlas)`. `render(layout, view)` fits
 tile coordinates into the responsive canvas. Layout contains `width`, `height`,
-`objects: [{id,sprite,x,y,label,caption}]` and axis-aligned `belts` with `from` and
+`objects: [{id,sprite,x,y,label}]` and axis-aligned `belts` with `from` and
 `to` tile points. Each belt segment uses native east/west/north/south artwork.
 For corners, provide explicit native variants with `beltTiles` rather than rotating
 an image. Belt directions 4–11 are the native corners, named by the edges they
@@ -57,8 +57,8 @@ left edge instead, for phone layouts that turn the desktop layout sideways. Give
 the phone layout its own rectangles; a plain transpose rarely clears its labels.
 The floor is transparent over a dark CSS material; Canvas draws the tile grid.
 After each render, `scene.frame` holds the canvas size in CSS pixels and the tile
-size, and `scene.marks` holds a box for every area name, label with its caption,
-readout and floor note it drew: `{kind, id, text, x, y, w, h}` in CSS pixels. The
+size, and `scene.marks` holds a box for every area name, label, readout and
+floor note it drew: `{kind, id, text, x, y, w, h}` in CSS pixels. The
 check uses them to find labels that collide or leave the floor.
 
 `kit/transport.mjs` exports `connectStations`, `connectLayout`, `swing`, and

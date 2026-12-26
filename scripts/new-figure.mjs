@@ -70,7 +70,7 @@ Source:
 <body>
 <main id="factory" tabindex="0" aria-label="Interactive program factory">
   <div id="bench" class="workbench-frame"><section class="workbench" aria-labelledby="factory-title">
-    <div class="bench-header"><h2 id="factory-title">${escape(title)}</h2><p class="bench-summary">Each value is doubled on its way to Output.</p></div>
+    <div class="bench-header"><h2 id="factory-title">${escape(title)}</h2></div>
     <div class="bench-body"><nav id="process" class="process" aria-label="Process"></nav>
     <div class="factory-floor"><canvas id="scene" role="img" aria-label="Factory diagram."></canvas></div></div>
     <p id="narration" class="sr-only" role="status" aria-live="polite">Loading the factory…</p>
@@ -122,12 +122,12 @@ export function makeTrace(input = EXAMPLE) {
   'layout.mjs': `import { connectLayout } from '${kit}/kit/transport.mjs';
 
 const SPRITES = { input: 'wooden-chest', work: 'assembling-machine-2', output: 'steel-chest' };
-const TEXT = { input: ['Input', 'values waiting'], work: ['Work', 'doubles a value'], output: ['Output', 'results'] };
+const LABELS = { input: 'Input', work: 'Work', output: 'Output' };
 
 export function factoryLayout(narrow = false) {
   const at = narrow ? { input: [4.5, 2.5], work: [4.5, 10.5], output: [4.5, 18.5] } : { input: [2.5, 4.5], work: [10.5, 4.5], output: [18.5, 4.5] };
   const objects = Object.entries(at).map(([id, [x, y]]) => ({
-    id, x, y, size: id === 'work' ? 3 : 1, sprite: SPRITES[id], label: TEXT[id][0], caption: TEXT[id][1],
+    id, x, y, size: id === 'work' ? 3 : 1, sprite: SPRITES[id], label: LABELS[id],
     labelX: narrow ? 10 : x, labelY: narrow ? y - .15 : 1.9, readoutX: narrow ? 10 : x, readoutY: narrow ? y + 1.35 : y + 1.25,
   }));
   return { width: narrow ? 14 : 21, height: narrow ? 21 : 7, objects, connections: [['input', 'work'], ['work', 'output']] };

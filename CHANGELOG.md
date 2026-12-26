@@ -25,6 +25,8 @@ All notable changes to Factory are recorded here. The format follows [Keep a Cha
 
 ### Removed
 
+- The status dot beside each station's name. It showed nothing that the machine and the name's color did not, and `SKILL.md` now rules status dots out.
+- Station captions and the one-line description in a figure's header. `FactoryScene` draws a station's `label` only, `vp run new` writes neither, and both examples drop theirs.
 - The Open full page link in the sidebar. `/<figure>/` still shows a figure alone.
 
 ### Security
