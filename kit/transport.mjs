@@ -1,3 +1,11 @@
+export const SWING_MS = { inserter: 595, 'burner-inserter': 641, 'fast-inserter': 208, 'long-handed-inserter': 417,
+  'bulk-inserter': 208, 'stack-inserter': 208 };
+export const BELT_SPEED = { 'transport-belt': 1.875, 'fast-transport-belt': 3.75, 'express-transport-belt': 5.625, 'turbo-transport-belt': 7.5 };
+const BELT_FRAMES_PER_TILE = 32;
+export const BELT_FRAMES_PER_MS = BELT_SPEED['transport-belt'] * BELT_FRAMES_PER_TILE / 1000;
+export const transferMs = (tiles, { arm = 'inserter', belt = 'transport-belt' } = {}) =>
+  ({ out: SWING_MS[arm], belt: Math.round(1000 * tiles / BELT_SPEED[belt]), in: SWING_MS[arm], return: SWING_MS[arm] });
+
 export const pointOnPath = (points, progress) => {
   if (!points?.length) return null;
   const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
@@ -55,9 +63,8 @@ export function swing(arm, progress, returning = false) {
   while (delta < 0) delta += Math.PI * 2;
   while (delta > Math.PI * 2) delta -= Math.PI * 2;
   const p = Math.max(0, Math.min(1, returning ? 1 - progress : progress));
-  const t = p * p * (3 - 2 * p);
-  angle += delta * t;
-  const radius = Math.hypot(...start) * (1 - t) + Math.hypot(...end) * t;
+  angle += delta * p;
+  const radius = Math.hypot(...start) * (1 - p) + Math.hypot(...end) * p;
   return add(arm.pivot, [Math.cos(angle), Math.sin(angle)], radius);
 }
 
@@ -69,7 +76,7 @@ export function transferView(routes, event, progress = 0) {
   let position = null, heldBy = null;
   if (event.stage === 'pickup') position = out.pickup;
   if (event.stage === 'out') { out.hand = swing(out, progress); out.closed = true; position = out.hand; heldBy = out.id; }
-  if (event.stage === 'belt') { out.hand = swing(out, Math.min(1, progress * 2), true); position = pointOnPath(route.beltPath, progress); }
+  if (event.stage === 'belt') { out.hand = swing(out, Math.min(1, progress * Math.max(1, (event.duration ?? 0) / SWING_MS[out.sprite ?? 'inserter'])), true); position = pointOnPath(route.beltPath, progress); }
   if (event.stage === 'in') { into.hand = swing(into, progress); into.closed = true; position = into.hand; heldBy = into.id; }
   if (event.stage === 'return') into.hand = swing(into, progress, true);
   return { arms, token: position ? { position, value: event.value, heldBy } : null };

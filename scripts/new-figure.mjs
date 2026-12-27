@@ -92,7 +92,11 @@ Source:
   "ids": ["inserter", "transport-belt", "wooden-chest", "assembling-machine-2", "steel-chest", "item-iron-plate"]
 }
 `,
-  'model.mjs': `export const EXAMPLE = [3, 5, 8];
+  'model.mjs': `import { transferMs } from '${kit}/kit/transport.mjs';
+
+export const BELT_TILES = 2.8;
+const MS = transferMs(BELT_TILES);
+export const EXAMPLE = [3, 5, 8];
 export const STEPS = [{ key: 'work', title: 'Work' }];
 
 export function makeTrace(input = EXAMPLE) {
@@ -105,10 +109,10 @@ export function makeTrace(input = EXAMPLE) {
   const transfer = (from, to, value, receive = () => {}) => {
     const common = { kind: 'transfer', phase: state.phase, from, to, value, route: \`\${from}:\${to}\` };
     emit({ ...common, stage: 'pickup', duration: 150 }, () => { state.stock[from]--; state.transit = { value, holder: 'out' }; });
-    emit({ ...common, stage: 'out', duration: 300 }, () => { state.transit.holder = 'belt'; });
-    emit({ ...common, stage: 'belt', duration: 450 }, () => { state.transit.holder = 'in'; });
-    emit({ ...common, stage: 'in', duration: 300, message: \`\${value} arrives at \${to}.\` }, () => { state.stock[to]++; state.transit = null; receive(); });
-    emit({ ...common, stage: 'return', duration: 200 });
+    emit({ ...common, stage: 'out', duration: MS.out }, () => { state.transit.holder = 'belt'; });
+    emit({ ...common, stage: 'belt', duration: MS.belt }, () => { state.transit.holder = 'in'; });
+    emit({ ...common, stage: 'in', duration: MS.in, message: \`\${value} arrives at \${to}.\` }, () => { state.stock[to]++; state.transit = null; receive(); });
+    emit({ ...common, stage: 'return', duration: MS.return });
   };
   for (const value of input) {
     transfer('input', 'work', value);
@@ -162,7 +166,7 @@ await startFigure({ trace, layout: sceneLayout, view, describe, tables, steps: S
 import { readFileSync } from 'node:fs';
 import { checkLayout } from '${kit}/patterns/rules.mjs';
 import { TracePlayer } from '${kit}/kit/trace.mjs';
-import { makeTrace, EXAMPLE } from './model.mjs';
+import { makeTrace, EXAMPLE, BELT_TILES } from './model.mjs';
 import { sceneLayout } from './layout.mjs';
 
 test('the trace returns the program result, including for empty input', () => {
@@ -195,6 +199,10 @@ test('desktop and phone layouts follow the ground rules and list their sprites',
     expect(checkLayout(layout)).toStrictEqual([]);
     for (const id of [...layout.objects.map(o => o.sprite), ...layout.beltTiles.map(t => t.sprite), 'inserter', 'item-iron-plate']) expect(ids).toContain(id);
   }
+});
+
+test('every belt is as long as the model says, so items keep pace with it', () => {
+  for (const narrow of [false, true]) for (const { beltPath: [a, b] } of Object.values(sceneLayout(narrow).routes)) expect(Math.hypot(b[0] - a[0], b[1] - a[1])).toBeCloseTo(BELT_TILES, 9);
 });
 `,
 };

@@ -24,10 +24,18 @@ The example emits five events per transfer:
 
 1. `pickup`: remove a value from source stock and put it in the output hand.
 2. `out`: swing the closed hand to the belt and release the item there.
-3. `belt`: travel along the belt while the output hand returns empty; the input
-   hand picks up the item at the end.
+3. `belt`: travel along the belt while the output hand returns empty, in one swing
+   or in the whole stage when that is shorter; the input hand picks up the item at
+   the end.
 4. `in`: swing the closed input hand; credit the destination only at release.
 5. `return`: swing back empty, without a duplicate token.
+
+Take the stage times from `transferMs(tiles)`, where `tiles` is the length of the
+route's `beltPath`: 595 ms for a swing and 1.875 tiles a second on the belt, as in the
+game. `{ arm, belt }` names a faster inserter or belt. Never shorten one stage to save
+time: a swing that lasts a few frames looks jittery, and an item that leaves the belt's
+pace slides over it. Set `speed` on `startFigure` up to 2 instead, which keeps arms, items
+and belts in proportion.
 
 `transferView(routes, event, progress)` derives poses and the single visible token.
 Held-item and hand coordinates are identical. Stock plus the in-flight item stays
@@ -37,10 +45,10 @@ remaining chest stock. A machine begins work only after insertion completes.
 Import `{ "kind": "inserter", "name": "inserter" }` for the native platform,
 base, open/closed hands, and shadows. The platform uses its four-direction sheet;
 arm components articulate independently. Joint anchors were measured on the
-2.0.77 standard sprites. The two-link projection and event durations are
-explanatory choreography, not an exact reproduction of engine lighting, physics,
-power, or throughput. The six mapped types share these joint positions and have
-been checked with their native platform and hand widths. The long-handed inserter
+2.0.77 standard sprites. Arms turn at a steady speed, as in the game. The two-link
+projection is explanatory choreography, not an exact reproduction of engine
+lighting, physics, power, or throughput. The six mapped types share these joint
+positions and have been checked with their native platform and hand widths. The long-handed inserter
 uses two-tile reach and a larger hand size; the adjacent transport planner does not
 automatically route it. Bulk/stack hand artwork does not itself implement batching.
 Choose the arm’s `sprite` ID and supply matching geometry and model behavior.

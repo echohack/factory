@@ -23,6 +23,10 @@ All notable changes to Factory are recorded here. The format follows [Keep a Cha
 
 - `vp run dev` runs Portless as you on port 1355, so it no longer asks for sudo or binds port 443. The examples are at `https://factory.localhost:1355`. `SKILL.md` tells agents never to run Portless with sudo or install it as a startup service, because the root service runs `node` and `node_modules` that your user account can modify.
 
+### Fixed
+
+- Inserters and belts move at the game's speeds. Arms turn at a steady speed instead of easing, the empty output arm no longer snaps back in half the belt stage, and belts animate 3.6 times faster, so an item keeps pace with the belt under it. `transferMs(tiles)` gives a transfer's stage times, and the array example and `vp run new` use it. The array example runs at speed 2. A figure with its own clock passes `clock * BELT_FRAMES_PER_MS` as `beltFrame`.
+
 ### Removed
 
 - The status dot beside each station's name. It showed nothing that the machine and the name's color did not, and `SKILL.md` now rules status dots out.

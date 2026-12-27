@@ -61,8 +61,11 @@ size, and `scene.marks` holds a box for every area name, label, readout and
 floor note it drew: `{kind, id, text, x, y, w, h}` in CSS pixels. The
 check uses them to find labels that collide or leave the floor.
 
-`kit/transport.mjs` exports `connectStations`, `connectLayout`, `swing`, and
-`transferView`. `connectLayout` returns the layout with `routes`, their
+`kit/transport.mjs` exports `connectStations`, `connectLayout`, `swing`,
+`transferView`, `transferMs`, and the game's `SWING_MS`, `BELT_SPEED` and
+`BELT_FRAMES_PER_MS`. A scene that keeps its own clock passes
+`beltFrame: clock * BELT_FRAMES_PER_MS`, so belts move as fast as the items on
+them. `connectLayout` returns the layout with `routes`, their
 `beltTiles`, and their inserters added to `arms`, so `checkLayout` sees them. A connection may carry `{ shift }` as a third element: the source port
 moves that many tiles along the building's face, so a 3x3 machine can feed up to
 three parallel belts from one side. The target must sit on the shifted line. The example declares station sizes and connection pairs in
@@ -74,7 +77,8 @@ work running in parallel passes `view.tokens` (several tokens) and an array for
 
 Limitations: fixed perspective, no general Factorio simulation, no routing solver,
 no arbitrary prototype renderer. Belts end at inserter pickup/drop tiles outside
-buildings. Belt speeds and arm projection are illustrative unless measured.
+buildings. Arm projection is illustrative, and every belt sprite animates at the
+yellow belt's speed.
 
 ## Page: playback and the figure
 
